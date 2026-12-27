@@ -609,7 +609,437 @@
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
   }
+
+  /* =====================================================================
+     শিখুন (Learn) + Bottom nav + Install banner  — added in v7
+     ===================================================================== */
+
+  /* ---------- Bottom navigation ---------- */
+  #bottom-nav{
+    position:fixed; left:0; right:0; bottom:0; z-index:40;
+    display:flex; justify-content:center; pointer-events:none;
+  }
+  #bottom-nav .nav-in{
+    pointer-events:auto; width:100%; max-width:480px; display:flex;
+    background:linear-gradient(180deg, rgba(14,58,44,.97), rgba(8,39,32,.99));
+    border-top:1px solid rgba(231,196,116,.45);
+    border-radius:18px 18px 0 0;
+    box-shadow:0 -8px 24px rgba(0,0,0,.4);
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  }
+  .nav-btn{
+    flex:1; position:relative; background:none; border:none; cursor:pointer;
+    color:rgba(246,239,221,.62); font-family:var(--font-body); font-size:12.5px; font-weight:600;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    padding:7px 4px 4px; border-radius:14px; -webkit-tap-highlight-color:transparent;
+    transition:color .2s ease, background .2s ease;
+  }
+  .nav-btn .ni{font-size:22px; line-height:1; transition:transform .25s cubic-bezier(.3,1.6,.5,1);}
+  .nav-btn:active .ni{transform:scale(.88);}
+  .nav-btn.active{color:var(--gold-bright); background:rgba(231,196,116,.09);}
+  .nav-btn.active .ni{transform:translateY(-2px) scale(1.14);}
+  .nav-btn.active::before{
+    content:""; position:absolute; top:-7px; left:26%; right:26%; height:3px;
+    border-radius:0 0 4px 4px; background:var(--gold-bright); box-shadow:0 0 10px var(--gold-bright);
+  }
+  body.hide-nav #bottom-nav{display:none;}
+  #toast{bottom:calc(88px + env(safe-area-inset-bottom, 0px));}
+  body.hide-nav #toast{bottom:22px;}
+
+  /* ---------- Install banner ---------- */
+  #install-banner{
+    display:none; position:relative; overflow:hidden; align-items:center; gap:11px;
+    margin-bottom:14px; padding:11px 34px 11px 12px; border-radius:16px;
+    background:linear-gradient(120deg,#ffe9ad,#e3c274 48%,#c7a24c);
+    color:#2a2110;
+    box-shadow:0 10px 26px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  #install-banner.show{display:flex; animation:bannerIn .7s cubic-bezier(.2,.9,.3,1.15) both;}
+  #install-banner::after{
+    content:""; position:absolute; top:0; bottom:0; width:60px; left:-80px;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+    transform:skewX(-18deg); animation:bannerShine 3.4s ease-in-out 1s infinite;
+  }
+  @keyframes bannerIn{ from{opacity:0; transform:translateY(-26px) scale(.96);} to{opacity:1; transform:none;} }
+  @keyframes bannerShine{ 0%{left:-80px;} 45%,100%{left:115%;} }
+  .ib-icon{width:46px; height:46px; flex:none; border-radius:12px; box-shadow:0 3px 10px rgba(0,0,0,.3);}
+  .ib-text{flex:1; min-width:0;}
+  .ib-text b{display:block; font-size:14.5px; line-height:1.3;}
+  .ib-text span{display:block; font-size:11.5px; opacity:.78; margin-top:2px; line-height:1.35;}
+  .ib-btn{
+    flex:none; border:none; cursor:pointer; border-radius:11px; padding:9px 13px;
+    font-family:var(--font-body); font-weight:700; font-size:13.5px;
+    background:linear-gradient(180deg,#14503d,#0b3126); color:var(--gold-bright);
+    box-shadow:0 4px 10px rgba(0,0,0,.35);
+  }
+  .ib-btn:active{transform:scale(.96);}
+  .ib-x{
+    position:absolute; top:3px; right:4px; width:28px; height:28px; border:none; background:none;
+    font-size:17px; color:rgba(42,33,16,.6); cursor:pointer; line-height:1;
+  }
+
+  /* ---------- Install guide modal ---------- */
+  .modal-box.tall{max-height:88vh; overflow-y:auto; -webkit-overflow-scrolling:touch; text-align:left;}
+  .modal-box.tall h3{text-align:center;}
+  .ig-note{background:#fff3cf; border:1px solid #ecd58a; border-radius:10px; padding:8px 10px; font-size:12.5px; color:#5b4710; margin:10px 0;}
+  .ig-step{margin:14px 0 4px;}
+  .ig-step h4{margin:0 0 6px; font-size:14px; display:flex; align-items:center; gap:8px; color:var(--ink);}
+  .ig-step h4 i{
+    font-style:normal; width:22px; height:22px; border-radius:50%; flex:none;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold)); color:#2a2110;
+    display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;
+  }
+  .ig-pic{background:#e9ebf0; border-radius:12px; padding:10px; overflow:hidden;}
+  .ig-pic svg{display:block; width:100%; height:auto;}
+  .ig-list{background:#fff; border-radius:10px; overflow:hidden; border:1px solid #d6d8de; font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:13px; color:#111;}
+  .ig-list div{display:flex; justify-content:space-between; align-items:center; padding:9px 12px; border-bottom:1px solid #ececf0;}
+  .ig-list div:last-child{border-bottom:none;}
+  .ig-list .hl{background:#fff6d6; font-weight:700; box-shadow:inset 0 0 0 2px var(--gold); animation:hlPulse 1.4s ease-in-out infinite;}
+  @keyframes hlPulse{ 0%,100%{box-shadow:inset 0 0 0 2px rgba(199,162,76,.45);} 50%{box-shadow:inset 0 0 0 3px rgba(199,162,76,1);} }
+  .ig-add{display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid #d6d8de; border-radius:10px; padding:9px 12px; font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:13px; color:#111;}
+  .ig-add .hl{color:#fff; background:#0a84ff; border-radius:8px; padding:4px 12px; font-weight:700; animation:hlPulse2 1.4s ease-in-out infinite;}
+  @keyframes hlPulse2{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.1);} }
+  .ig-app{display:flex; align-items:center; gap:10px; margin-top:8px; background:#fff; border:1px solid #d6d8de; border-radius:10px; padding:8px 10px; font-family:-apple-system,"Segoe UI",Roboto,sans-serif;}
+  .ig-app img{width:40px; height:40px; border-radius:9px;}
+  .ig-app b{display:block; font-size:13.5px; color:#111;} .ig-app small{color:#777; font-size:11.5px;}
+
+  /* ---------- Learn: shared bits ---------- */
+  .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom, 0px));}
+  .reveal{opacity:0; transform:translateY(16px); transition:opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1);}
+  .reveal.in{opacity:1; transform:none;}
+  /* pause every loop animation until the block is on screen (keeps the phone cool) */
+  .anim-host:not(.play) *, .anim-host:not(.play) *::before, .anim-host:not(.play) *::after{animation-play-state:paused !important;}
+
+  /* mini playing cards */
+  .mc{
+    position:relative; display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+    width:34px; height:48px; border-radius:6px; background:#fff; border:1px solid #cdbf93;
+    box-shadow:0 2px 5px rgba(0,0,0,.22); color:#1b1b1b; line-height:1; flex:none;
+    font-family:var(--font-body); font-weight:800; vertical-align:middle;
+  }
+  .mc b{font-size:14px; font-weight:800;}
+  .mc i{font-style:normal; font-size:17px; margin-top:1px;}
+  .mc.red{color:#c1272d;}
+  .mc.back{
+    background:repeating-linear-gradient(45deg,#2f6e62 0 4px,#245a50 4px 8px); border-color:#fff;
+    box-shadow:0 0 0 1px #1a463e, 0 2px 5px rgba(0,0,0,.3);
+  }
+  .mc.back::after{content:""; position:absolute; inset:3px; border:1px solid rgba(255,255,255,.55); border-radius:3px;}
+  .mc.sm{width:26px; height:37px; border-radius:5px;} .mc.sm b{font-size:11px;} .mc.sm i{font-size:13px;}
+  .mc.xs{width:21px; height:30px; border-radius:4px;} .mc.xs b{font-size:9px;} .mc.xs i{font-size:11px; margin-top:0;}
+  .chip-tok{
+    display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:34px; padding:0 10px;
+    border-radius:999px; background:linear-gradient(180deg,#fff7dc,#f1dc9b); border:1.5px solid var(--gold);
+    color:#3a2b00; font-weight:800; font-size:14px; box-shadow:0 2px 5px rgba(0,0,0,.2); flex:none;
+  }
+  .mc.sm + .chip-tok, .w-cards .chip-tok{height:30px; font-size:13px; min-width:30px;}
+
+  /* ---------- Learn list ---------- */
+  .l-hero{
+    position:relative; overflow:hidden; border-radius:var(--radius); padding:18px 16px; margin-bottom:16px; color:var(--paper);
+    background:linear-gradient(135deg, rgba(199,162,76,.32), rgba(255,255,255,.06));
+    border:1px solid rgba(231,196,116,.45); box-shadow:var(--shadow);
+  }
+  .l-hero h2{margin:0 0 6px; font-family:var(--font-display); font-size:22px; color:var(--gold-bright);}
+  .l-hero p{margin:0; font-size:13.5px; line-height:1.6; color:rgba(246,239,221,.9);}
+  .l-hero .l-safe{margin-top:8px; font-size:12.5px; color:var(--gold-bright);}
+  .l-hero .fl{position:absolute; font-size:44px; opacity:.13; animation:floatY 5s ease-in-out infinite; pointer-events:none;}
+  @keyframes floatY{ 0%,100%{transform:translateY(0) rotate(-6deg);} 50%{transform:translateY(-10px) rotate(6deg);} }
+  .l-sec{margin-bottom:18px;}
+  .l-sec h3{
+    margin:0 0 10px; font-family:var(--font-display); font-size:16px; color:var(--paper);
+    display:flex; align-items:baseline; gap:8px;
+  }
+  .l-sec h3 small{font-family:var(--font-body); font-size:12px; color:var(--gold-bright); font-weight:500;}
+  .l-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .l-tile{
+    position:relative; overflow:hidden; text-align:left; cursor:pointer; border:none; color:#fff;
+    min-height:124px; padding:11px 12px; border-radius:16px;
+    background:linear-gradient(135deg, var(--g1), var(--g2));
+    box-shadow:0 8px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);
+    display:flex; flex-direction:column; justify-content:flex-end; gap:1px;
+    font-family:var(--font-body); -webkit-tap-highlight-color:transparent;
+    animation:tileIn .55s cubic-bezier(.2,.9,.3,1.1) both; animation-delay:calc(var(--i) * 45ms);
+    transition:transform .15s ease;
+  }
+  .l-tile:active{transform:scale(.96);}
+  .l-tile::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(circle at 80% 15%, rgba(255,255,255,.28), transparent 55%);
+  }
+  @keyframes tileIn{ from{opacity:0; transform:translateY(18px) scale(.94);} to{opacity:1; transform:none;} }
+  .l-no{
+    position:absolute; top:9px; left:10px; width:24px; height:24px; border-radius:50%;
+    background:rgba(0,0,0,.28); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center;
+  }
+  .l-emo{
+    position:absolute; top:10px; right:10px; font-size:44px; line-height:1;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)); animation:floatY 4s ease-in-out infinite;
+  }
+  .l-tile:nth-child(even) .l-emo{animation-delay:-1.6s;}
+  .l-name{position:relative; z-index:1; font-family:var(--font-display); font-weight:900; font-size:17px; line-height:1.25; text-shadow:0 2px 4px rgba(0,0,0,.35);}
+  .l-sub{position:relative; z-index:1; font-size:11.5px; opacity:.88;}
+  .l-meta{position:relative; z-index:1; margin-top:5px; font-size:11.5px; font-weight:600; background:rgba(0,0,0,.24); align-self:flex-start; padding:2px 8px; border-radius:999px;}
+
+  /* ---------- Learn: game page ---------- */
+  .g-hero{
+    position:relative; overflow:hidden; border-radius:var(--radius); padding:14px 16px 18px; margin-bottom:16px; color:#fff;
+    background:linear-gradient(135deg, var(--g1), var(--g2));
+    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .g-back{
+    border:none; cursor:pointer; background:rgba(0,0,0,.25); color:#fff; font-family:var(--font-body);
+    font-weight:700; font-size:13px; padding:6px 12px; border-radius:999px; margin-bottom:10px;
+  }
+  .g-hero-row{display:flex; align-items:center; gap:14px; position:relative; z-index:1;}
+  .g-hero-emo{font-size:62px; line-height:1; filter:drop-shadow(0 5px 8px rgba(0,0,0,.4)); animation:heroBounce 2.6s ease-in-out infinite;}
+  @keyframes heroBounce{ 0%,100%{transform:translateY(0) rotate(-4deg);} 50%{transform:translateY(-8px) rotate(4deg);} }
+  .g-no{font-family:var(--font-mono); font-size:11.5px; opacity:.85; letter-spacing:1px;}
+  .g-hero h2{margin:2px 0; font-family:var(--font-display); font-size:25px; font-weight:900; line-height:1.2; text-shadow:0 2px 5px rgba(0,0,0,.35);}
+  .g-sub{font-size:13px; opacity:.92;}
+  .g-hero .dec{position:absolute; font-size:70px; opacity:.12; right:-8px; bottom:-18px; pointer-events:none; transform:rotate(-14deg);}
+
+  .g-sec{margin-bottom:16px; overflow:hidden;}
+  .g-h{
+    margin:0 0 12px; font-family:var(--font-display); font-size:17px; display:flex; align-items:center; gap:10px; color:var(--ink);
+  }
+  .g-n{
+    width:28px; height:28px; border-radius:50%; flex:none; color:#fff; font-size:14px; font-weight:800;
+    display:flex; align-items:center; justify-content:center; font-family:var(--font-body);
+    background:linear-gradient(135deg, var(--g1), var(--g2)); box-shadow:0 3px 8px rgba(0,0,0,.25);
+  }
+
+  /* 1 · glance */
+  .glance{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .gl{
+    border-radius:14px; padding:10px 8px; text-align:center;
+    background:linear-gradient(160deg, #fffdf4, #f5e8c3); border:1px solid #e6d7a8;
+  }
+  .reveal.in .gl{animation:popIn .5s cubic-bezier(.3,1.5,.5,1) both; animation-delay:calc(var(--i) * 90ms);}
+  @keyframes popIn{ from{opacity:0; transform:scale(.6);} to{opacity:1; transform:none;} }
+  .gl .gl-ic{display:block; font-size:24px; line-height:1.2;}
+  .gl b{display:block; font-size:14.5px; line-height:1.3; margin:2px 0; color:var(--ink);}
+  .gl small{display:block; font-size:11.5px; color:var(--ink-soft);}
+  .gl.lv-1 b{color:#1f7a4a;} .gl.lv-2 b{color:#b9770e;} .gl.lv-3 b{color:#b3261e;}
+
+  /* 2 · goal */
+  .goal{
+    display:flex; gap:12px; align-items:center; border-radius:14px; padding:12px;
+    background:linear-gradient(135deg, rgba(255,255,255,.7), rgba(255,236,170,.6)); border:1px dashed var(--gold);
+  }
+  .goal-ic{font-size:34px; animation:targetPulse 1.8s ease-in-out infinite; flex:none;}
+  @keyframes targetPulse{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.18) rotate(-8deg);} }
+  .goal p{margin:0; font-size:15px; line-height:1.6; font-weight:600; color:var(--ink);}
+
+  /* 3 · deal */
+  .felt{
+    position:relative; height:214px; border-radius:18px; overflow:hidden;
+    background:radial-gradient(ellipse at 50% 45%, #1f7a5c, #115040 62%, #0a3429);
+    border:3px solid #6a4a2a; box-shadow:inset 0 0 26px rgba(0,0,0,.55), 0 4px 10px rgba(0,0,0,.25);
+  }
+  .felt.kl{height:176px;}
+  .deck{position:absolute; left:var(--dk, 50%); top:50%; width:30px; height:42px; margin:-21px 0 0 -15px; animation:deckWobble 2.4s ease-in-out infinite;}
+  .deck i{
+    position:absolute; inset:0; border-radius:5px; border:1px solid #fff;
+    background:repeating-linear-gradient(45deg,#c1272d 0 4px,#9c1d22 4px 8px); box-shadow:0 1px 3px rgba(0,0,0,.5);
+  }
+  .deck i:nth-child(1){transform:translate(-2px,2px);} .deck i:nth-child(2){transform:translate(-1px,1px);}
+  @keyframes deckWobble{ 0%,100%{transform:rotate(-2deg);} 50%{transform:rotate(2deg);} }
+  .cc{position:absolute; left:var(--cc, 50%); top:50%; display:flex; gap:3px; transform:translate(-50%,-50%);}
+  .cc .slot{position:relative; width:26px; height:37px; display:block;}
+  .cc .slot .mc{position:absolute; inset:0; width:26px; height:37px;}
+  .cc .slot .mc b{font-size:11px;} .cc .slot .mc i{font-size:13px;}
+  .seat{position:absolute; transform:translate(-50%,-50%); text-align:center; z-index:3; width:70px;}
+  .av{
+    display:flex; align-items:center; justify-content:center; width:38px; height:38px; margin:0 auto; border-radius:50%;
+    font-size:21px; background:#f6efdd; border:3px solid #b9a56a; box-shadow:0 3px 7px rgba(0,0,0,.4);
+  }
+  .av.ta{border-color:#ffd166; box-shadow:0 0 0 2px rgba(255,209,102,.4), 0 3px 7px rgba(0,0,0,.4);}
+  .av.tb{border-color:#ef476f; box-shadow:0 0 0 2px rgba(239,71,111,.4), 0 3px 7px rgba(0,0,0,.4);}
+  .seat small{display:block; margin-top:2px; font-size:10.5px; font-weight:700; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.8); white-space:nowrap;}
+  .dc{
+    position:absolute; left:50%; top:50%; width:22px; height:31px; margin:-15px 0 0 -11px; border-radius:4px; z-index:2;
+    background:repeating-linear-gradient(45deg,#c1272d 0 3px,#9c1d22 3px 6px); border:1px solid #fff; box-shadow:0 2px 4px rgba(0,0,0,.5);
+    animation:dealFly 6s ease-in-out infinite both; animation-delay:var(--d); opacity:0;
+  }
+  @keyframes dealFly{
+    0%{ left:50%; top:50%; opacity:0; transform:scale(.7) rotate(0deg); }
+    3%{ opacity:1; }
+    13%{ left:var(--lx); top:var(--ly); transform:translateX(var(--ox)) scale(1) rotate(var(--rot)); }
+    88%{ left:var(--lx); top:var(--ly); transform:translateX(var(--ox)) scale(1) rotate(var(--rot)); opacity:1; }
+    96%,100%{ left:var(--lx); top:var(--ly); transform:translateX(var(--ox)) scale(1) rotate(var(--rot)); opacity:0; }
+  }
+  .cc .slot .fa{animation:flipA 6s ease-in-out infinite both; animation-delay:var(--cd);}
+  .cc .slot .fb{animation:flipB 6s ease-in-out infinite both; animation-delay:var(--cd);}
+  .cc.pop .slot{animation:ccPop 6s ease-in-out infinite both; animation-delay:var(--cd);}
+  @keyframes ccPop{ 0%,4%{opacity:0; transform:scale(.3);} 10%{opacity:1; transform:scale(1.15);} 14%,86%{opacity:1; transform:scale(1);} 96%,100%{opacity:0; transform:scale(1);} }
+  .deal-pills{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+  .pill{font-size:12.5px; font-weight:700; padding:5px 11px; border-radius:999px; background:#fff; border:1.5px solid var(--gold); color:#3a2b00;}
+  .deal-cap{margin:10px 2px 0; font-size:13.5px; line-height:1.6; color:var(--ink);}
+  .legend{display:flex; gap:14px; margin-top:8px; font-size:12px; font-weight:600; color:var(--ink-soft);}
+  .legend i{display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:5px; vertical-align:-2px;}
+  .kc{position:absolute; width:26px; height:37px; animation:klIn 6s ease-in-out infinite both; animation-delay:var(--d);}
+  .kc .mc{width:26px; height:37px; position:absolute; inset:0;}
+  .kc .mc b{font-size:11px;} .kc .mc i{font-size:13px;}
+  @keyframes klIn{
+    0%,2%{opacity:0; transform:translateY(-26px) scale(.5);}
+    8%{opacity:1; transform:translateY(0) scale(1);}
+    88%{opacity:1;} 96%,100%{opacity:0;}
+  }
+
+  /* 4 · steps */
+  .steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px;}
+  .step{
+    position:relative; border-radius:16px; padding:12px; background:linear-gradient(160deg,#fffdf4,#f5e8c3); border:1px solid #e6d7a8;
+  }
+  .st-top{display:flex; gap:12px; align-items:flex-start;}
+  .st-ic{
+    position:relative; flex:none; width:54px; height:54px; border-radius:16px; font-size:30px;
+    display:flex; align-items:center; justify-content:center; color:#fff;
+    background:linear-gradient(135deg, var(--g1), var(--g2)); box-shadow:0 5px 12px rgba(0,0,0,.28);
+  }
+  .st-ic em{
+    position:absolute; top:-8px; left:-8px; width:22px; height:22px; border-radius:50%; font-style:normal;
+    background:#241d12; color:var(--gold-bright); font-size:12px; font-weight:800; border:2px solid #fff;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .reveal.in .st-ic{animation:icPop .6s cubic-bezier(.3,1.6,.5,1) both;}
+  @keyframes icPop{ from{transform:scale(.3) rotate(-30deg); opacity:0;} to{transform:none; opacity:1;} }
+  .st-title{font-family:var(--font-display); font-weight:900; font-size:15.5px; color:var(--ink); line-height:1.3;}
+  .st-txt{margin:3px 0 0; font-size:13.5px; line-height:1.6; color:var(--ink);}
+
+  .stage{
+    position:relative; margin-top:10px; height:92px; border-radius:12px; overflow:hidden;
+    background:radial-gradient(ellipse at 50% 40%, #1f7a5c, #115040 70%); border:2px solid #6a4a2a;
+    box-shadow:inset 0 0 14px rgba(0,0,0,.5);
+    display:flex; align-items:center; justify-content:center; gap:14px;
+  }
+  .stage .cards{display:flex; gap:7px; align-items:center; justify-content:center; flex-wrap:nowrap; padding:0 8px;}
+  .stage .slot{position:relative; display:block; width:34px; height:48px; flex:none;}
+  .stage .slot .mc{position:absolute; inset:0;}
+  .stage .mc.is-hi{box-shadow:0 0 0 2px #ffd166, 0 0 14px 3px rgba(255,209,102,.85), 0 2px 5px rgba(0,0,0,.3);}
+  .stage .is-dim{opacity:.5; filter:saturate(.6);}
+  .stage .trump{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; flex:none;
+    width:58px; height:68px; border-radius:12px; background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.2);
+  }
+  .stage .trump span{font-size:36px; line-height:1; color:#fff; text-shadow:0 0 12px #ffd166, 0 0 22px #ffd166; animation:trumpGlow 1.3s ease-in-out infinite;}
+  .stage .trump small{font-size:10.5px; font-weight:700; color:#ffd166; margin-top:2px;}
+  @keyframes trumpGlow{
+    0%,100%{ text-shadow:0 0 6px #ffd166, 0 0 10px #ffd166; transform:scale(1); }
+    50%{ text-shadow:0 0 16px #fff2b8, 0 0 32px #ffd166, 0 0 44px #ffb703; transform:scale(1.14); }
+  }
+  .badge{
+    position:absolute; right:10px; top:8px; z-index:3; padding:4px 11px; border-radius:999px; font-size:13px; font-weight:800;
+    background:linear-gradient(180deg,#fff7dc,#ffd166); color:#3a2b00; border:2px solid #fff; box-shadow:0 3px 8px rgba(0,0,0,.4);
+    animation:badgePop 3.4s ease-in-out infinite both;
+  }
+  .badge.fx-rise{animation-name:badgeRise;}
+  .badge.fx-shout{animation-name:badgeShout; background:linear-gradient(180deg,#ff8fa3,#ef476f); color:#fff;}
+  @keyframes badgePop{ 0%,18%{opacity:0; transform:scale(.3);} 28%{opacity:1; transform:scale(1.2);} 36%,86%{opacity:1; transform:scale(1);} 100%{opacity:0;} }
+  @keyframes badgeRise{ 0%,20%{opacity:0; transform:translateY(24px);} 40%{opacity:1; transform:translateY(0);} 80%{opacity:1; transform:translateY(-10px);} 100%{opacity:0; transform:translateY(-26px);} }
+  @keyframes badgeShout{
+    0%,18%{opacity:0; transform:scale(.3) rotate(-10deg);} 26%{opacity:1; transform:scale(1.35) rotate(6deg);}
+    32%{transform:scale(1.1) rotate(-6deg);} 38%{transform:scale(1.25) rotate(4deg);} 44%,86%{opacity:1; transform:scale(1.12) rotate(0);} 100%{opacity:0;}
+  }
+
+  /* step motions */
+  .mo-pop .cards > *{animation:mPop 3.4s ease-in-out infinite both; animation-delay:calc(var(--i) * 160ms);}
+  @keyframes mPop{ 0%{opacity:0; transform:scale(.3) rotate(-20deg);} 14%{opacity:1; transform:scale(1.18) rotate(4deg);} 22%,84%{opacity:1; transform:none;} 100%{opacity:0;} }
+  .mo-slide .cards > *{animation:mSlide 3.6s ease-in-out infinite both; animation-delay:calc(var(--i) * 230ms);}
+  @keyframes mSlide{ 0%{opacity:0; transform:translateX(-64px) rotate(-14deg);} 18%{opacity:1; transform:none;} 84%{opacity:1; transform:none;} 100%{opacity:0;} }
+  .mo-glow .cards > *{animation:mGlow 2s ease-in-out infinite; animation-delay:calc(var(--i) * 120ms);}
+  .mo-glow .cards > .is-dim{animation:none;}
+  @keyframes mGlow{
+    0%,100%{ transform:scale(1); filter:none; }
+    50%{ transform:scale(1.1) translateY(-3px); filter:drop-shadow(0 0 9px #ffd166) brightness(1.08); }
+  }
+  .mo-sweep .cards > *{animation:mSweep 3.6s ease-in-out infinite both; animation-delay:calc(var(--i) * 140ms);}
+  @keyframes mSweep{
+    0%{opacity:0; transform:scale(.6);} 14%{opacity:1; transform:none;} 56%{opacity:1; transform:none;}
+    84%{opacity:0; transform:translateX(96px) scale(.45) rotate(24deg);} 100%{opacity:0; transform:translateX(96px) scale(.45);}
+  }
+  .mo-swap .cards > *:nth-child(1){animation:mSwapA 3s ease-in-out infinite;}
+  .mo-swap .cards > *:nth-child(2){animation:mSwapB 3s ease-in-out infinite;}
+  @keyframes mSwapA{ 0%,15%{transform:none;} 45%,70%{transform:translateX(52px) rotate(10deg);} 100%{transform:none;} }
+  @keyframes mSwapB{ 0%,15%{transform:none;} 45%,70%{transform:translateX(-52px) rotate(-10deg);} 100%{transform:none;} }
+  .mo-draw .cards > *:last-child{animation:mDraw 3s ease-in-out infinite both;}
+  @keyframes mDraw{ 0%{opacity:0; transform:translateX(-70px) rotate(-18deg);} 28%{opacity:1; transform:none;} 86%{opacity:1; transform:none;} 100%{opacity:0;} }
+  .mo-shake .cards > *{animation:mShake 1.5s ease-in-out infinite; animation-delay:calc(var(--i) * 90ms);}
+  @keyframes mShake{ 0%,100%{transform:rotate(0);} 20%{transform:rotate(-8deg) translateX(-2px);} 40%{transform:rotate(8deg) translateX(2px);} 60%{transform:rotate(-5deg);} 80%{transform:rotate(4deg);} }
+  .mo-bounce .cards > *{animation:mBounce 1.2s ease-in-out infinite; animation-delay:calc(var(--i) * 130ms);}
+  @keyframes mBounce{ 0%,100%{transform:translateY(0);} 40%{transform:translateY(-12px);} 60%{transform:translateY(-3px);} }
+  /* flip: back and front stacked, squished in turn */
+  .mo-flip .slot{animation:none;}
+  .mo-flip .slot .fa{animation:flipA 3.8s ease-in-out infinite; animation-delay:calc(var(--i) * 260ms);}
+  .mo-flip .slot .fb{animation:flipB 3.8s ease-in-out infinite; animation-delay:calc(var(--i) * 260ms);}
+  @keyframes flipA{ 0%,8%{transform:scaleX(1);} 20%,80%{transform:scaleX(0);} 92%,100%{transform:scaleX(1);} }
+  @keyframes flipB{ 0%,12%{transform:scaleX(0);} 24%,76%{transform:scaleX(1);} 88%,100%{transform:scaleX(0);} }
+  .mo-flip .slot .fa, .cc .slot .fa{z-index:2;}
+
+  /* ladder (ranking) */
+  .ladder{margin:0 0 14px;}
+  .ld-title{font-weight:800; font-size:14px; margin-bottom:8px; color:var(--ink);}
+  .ld-row{
+    display:flex; align-items:center; gap:9px; padding:7px 8px; margin-bottom:6px; border-radius:12px;
+    background:linear-gradient(160deg,#fffdf4,#f5e8c3); border:1px solid #e6d7a8;
+  }
+  .reveal.in .ld-row{animation:rowIn .5s ease both; animation-delay:calc(var(--i) * 70ms);}
+  @keyframes rowIn{ from{opacity:0; transform:translateX(-18px);} to{opacity:1; transform:none;} }
+  .ld-rank{
+    width:22px; height:22px; border-radius:50%; flex:none; font-size:11.5px; font-weight:800; color:#fff;
+    display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, var(--g1), var(--g2));
+  }
+  .ld-cards{display:flex; gap:2px; flex:none;}
+  .ld-txt{min-width:0; flex:1;}
+  .ld-txt b{display:block; font-size:13px; line-height:1.3; color:var(--ink);}
+  .ld-txt small{display:block; font-size:11px; line-height:1.35; color:var(--ink-soft);}
+  .ld-row:first-of-type{box-shadow:0 0 0 2px rgba(255,209,102,.8);}
+
+  /* 5 · win */
+  .w-intro{margin:0 0 12px; font-size:13.5px; line-height:1.6; color:var(--ink);}
+  .w-rows{display:flex; flex-direction:column; gap:8px;}
+  .w-row{
+    display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center;
+    padding:9px 10px; border-radius:12px; background:#fff; border:1px solid #e6d7a8;
+  }
+  .reveal.in .w-row{animation:rowIn .5s ease both; animation-delay:calc(var(--i) * 90ms);}
+  .w-row.wide{grid-template-columns:1fr auto;}
+  .w-row.wide .w-cards{grid-column:1 / -1;}
+  .w-row.nocards{grid-template-columns:1fr auto;}
+  .w-cards{display:flex; gap:3px; align-items:center;}
+  .w-who{font-size:26px; line-height:1;}
+  .w-txt{font-size:13px; line-height:1.55; color:var(--ink);}
+  .pts{
+    font-family:var(--font-mono); font-weight:700; font-size:15px; padding:4px 10px; border-radius:999px; white-space:nowrap;
+    background:#e1f5e8; color:#1f7a4a; border:1.5px solid #8fd0a8;
+  }
+  .pts.neg{background:#fde4e4; color:#b3261e; border-color:#eaa3a0;}
+  .pts.plain{background:#fff3cf; color:#6b4a00; border-color:#ecd58a;}
+  .w-total{
+    display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; padding:11px 12px; border-radius:12px;
+    background:linear-gradient(135deg, var(--g1), var(--g2)); color:#fff; font-weight:700; font-size:13.5px;
+    box-shadow:0 6px 14px rgba(0,0,0,.25);
+  }
+  .w-total .pts{background:rgba(255,255,255,.95); color:#241d12; border-color:#fff; font-size:17px;}
+  .w-result{margin-top:12px; padding:11px 12px; border-radius:12px; font-size:14px; line-height:1.6; font-weight:700; background:linear-gradient(135deg,#fff3cf,#ffe49a); border:1.5px solid var(--gold); color:#3a2b00;}
+  .tip{margin-top:12px; padding:11px 12px 11px 14px; border-radius:12px; background:#fffbe6; border-left:5px solid #f4b400; position:relative;}
+  .tip b{display:block; font-size:13.5px; color:#8a5a00; margin-bottom:3px;}
+  .tip p{margin:0; font-size:13px; line-height:1.6; color:var(--ink);}
+  .tip b::after{content:""; display:inline-block; }
+
+  .g-score-btn{margin:0 0 14px;}
+  .g-nav{display:flex; gap:10px; margin-bottom:6px;}
+  .g-nav button{
+    flex:1; border:none; cursor:pointer; border-radius:12px; padding:11px 10px; font-family:var(--font-body); font-weight:700; font-size:13px;
+    background:rgba(255,255,255,.08); color:var(--paper); border:1.5px solid rgba(246,239,221,.35); line-height:1.35;
+  }
+  .g-nav button small{display:block; font-weight:500; opacity:.8; font-size:11.5px;}
+  .g-nav button:active{transform:scale(.97);}
+  .g-nav .only{visibility:hidden;}
 </style>
+<link rel="stylesheet" href="casino.css">
 </head>
 <body>
 
@@ -627,6 +1057,13 @@
 
 <div class="wrap">
 
+  <div id="install-banner" role="region" aria-label="অ্যাপ সেভ করুন">
+    <img class="ib-icon" src="icons/icon-192.png" alt="">
+    <div class="ib-text"><b>📲 এই অ্যাপটা ফোনে সেভ করুন</b><span id="ib-sub"></span></div>
+    <button class="ib-btn" id="ib-go" type="button">ইনস্টল</button>
+    <button class="ib-x" id="ib-close" type="button" aria-label="বন্ধ করুন">✕</button>
+  </div>
+
   <div class="topbar">
     <div class="brand">
       <div class="title"><span class="deco">♠♥</span> হাজারী <span class="deco">♦♣</span></div>
@@ -639,6 +1076,11 @@
 
   <!-- SETUP SCREEN -->
   <section class="screen active" id="screen-setup">
+    <figure class="imgban home-hosts-ban" id="home-hosts-ban">
+      <picture><source srcset="img/hosts-banner.webp" type="image/webp"><img src="img/hosts-banner.jpg" alt="লাল পোশাকে তিনজন হোস্ট — স্পেড, হার্ট ও ডায়মন্ড কার্ডের সামনে" loading="lazy" decoding="async" data-img="hosts-banner" onerror="this.closest('.imgban').style.display='none'"></picture>
+    </figure>
+    <!-- HOME CASINO LOBBY: ৯টা লাইভ খেলা, আসন সংখ্যা, শিখুন / রুম বানান / কোড দিয়ে জয়েন -->
+    <div class="panel home-casino" id="home-casino"></div>
     <div class="panel" id="resume-panel" style="display:none;">
       <h2>আগের খেলা পাওয়া গেছে</h2>
       <p class="subtext" id="resume-detail"></p>
@@ -659,6 +1101,10 @@
       </div>
 
       <button class="btn btn-primary" id="btn-start">খেলা শুরু করুন</button>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn btn-outline" data-act="other-scores" id="btn-other-scores">🧮 অন্য খেলার স্কোর — কল ব্রিজ, স্পেডস, টোয়েন্টি নাইন, ব্রিজ…</button>
+      </div>
+      <p class="subtext" style="margin-top:10px; text-align:center;">অথবা নিচের <b>লাইভ</b> ট্যাবে গিয়ে বন্ধুদের সাথে অনলাইনে ভার্চুয়াল চিপসে খেলুন।</p>
     </div>
   </section>
 
@@ -700,11 +1146,40 @@
     </div>
   </section>
 
+  <!-- LEARN: LIST OF GAMES -->
+  <section class="screen" id="screen-learn">
+    <figure class="imgban learn-ban" id="learn-ban">
+      <picture><source srcset="img/poker-painting.webp" type="image/webp"><img src="img/poker-painting.jpg" alt="পুরনো দিনের পোকার আসর — টুপি পরা খেলোয়াড়রা টেবিলে" loading="lazy" decoding="async" data-img="poker-painting" onerror="this.closest('.imgban').style.display='none'"></picture>
+    </figure>
+    <div class="l-hero">
+      <span class="fl" style="left:6px; top:6px;">♠</span>
+      <span class="fl" style="right:10px; top:14px; animation-delay:-1.5s;">♥</span>
+      <span class="fl" style="right:70px; bottom:-8px; animation-delay:-3s;">♦</span>
+      <h2>🎴 কার্ড খেলা শিখুন</h2>
+      <p>বন্ধুদের সাথে অবসরে মজা করার ১৮টা তাসের খেলা — সহজ বাংলায়, ছবি আর অ্যানিমেশনসহ। সহজ থেকে কঠিন, ধাপে ধাপে।</p>
+      <p class="l-safe">ℹ️ এখানে শুধু নিয়ম শেখা হয় — টাকা-পয়সার কোনো ব্যাপার নেই।</p>
+    </div>
+    <button type="button" class="fam-entry" data-act="open-famous" id="learn-famous" aria-label="বিখ্যাত ক্যাসিনো দেখুন">
+      <span class="fam-entry-art" aria-hidden="true"><svg viewBox="0 0 120 60" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="lf-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f2027"/><stop offset=".5" stop-color="#2c5364"/><stop offset="1" stop-color="#f7971e"/></linearGradient></defs><rect width="120" height="60" fill="url(#lf-g)"/><circle cx="30" cy="16" r="8" fill="#ffe08a" opacity=".85"/><g fill="#0b1020" opacity=".9"><rect x="44" y="30" width="14" height="30"/><rect x="60" y="20" width="18" height="40"/><rect x="80" y="34" width="16" height="26"/><rect x="98" y="26" width="12" height="34"/></g><g fill="#ffd166"><rect x="48" y="34" width="3" height="3"/><rect x="53" y="34" width="3" height="3"/><rect x="64" y="25" width="3" height="3"/><rect x="70" y="25" width="3" height="3"/><rect x="64" y="34" width="3" height="3"/><rect x="70" y="34" width="3" height="3"/><rect x="84" y="38" width="3" height="3"/><rect x="90" y="38" width="3" height="3"/><rect x="102" y="30" width="3" height="3"/></g><path d="M0 54 Q30 48 60 54 T120 54 V60 H0Z" fill="#08101a"/></svg></span>
+      <span class="fam-entry-txt"><b>🌍 বিখ্যাত ক্যাসিনো</b><small>পৃথিবীর ১২টা নামী ক্যাসিনোর ঠিকানা, বিখ্যাত হওয়ার কারণ আর মানচিত্রের লিংক</small></span>
+      <span class="fam-entry-go" aria-hidden="true">→</span>
+    </button>
+    <div id="learn-list"></div>
+  </section>
+
+  <!-- LEARN: ONE GAME -->
+  <section class="screen" id="screen-learn-game">
+    <div id="learn-game"></div>
+  </section>
+
   <!-- WINNER SCREEN -->
   <section class="screen" id="screen-winner">
     <div class="win-bg" aria-hidden="true"><div class="win-sway"><div class="win-zoom"></div></div></div>
     <div class="win-money" id="win-money" aria-hidden="true"></div>
     <div class="win-content">
+      <figure class="win-joy" id="win-joy">
+        <picture><source srcset="img/win-joy.webp" type="image/webp"><img src="img/win-joy.jpg" alt="জেতার আনন্দে দুই হাত তুলে হাসছেন এক খেলোয়াড়" loading="lazy" decoding="async" data-img="win-joy-1" onerror="this.closest('.win-joy').style.display='none'"></picture>
+      </figure>
       <div class="win-top">আজকের বিজয়ী</div>
       <div class="win-title">🏆 WINNER 🏆</div>
       <div class="win-name" id="winner-name"></div>
@@ -720,11 +1195,59 @@
     </div>
   </section>
 
+  <!-- LIVE CASINO SCREENS -->
+  <section class="screen" id="screen-casino"><div id="cz-lobby"></div></section>
+  <section class="screen" id="screen-room"><div id="cz-room"></div></section>
+  <section class="screen" id="screen-table"><div id="cz-table"></div></section>
+
+  <!-- MORE HUB -->
+  <section class="screen" id="screen-more"><div id="more-body"></div></section>
+
+  <!-- FAMOUS CASINOS -->
+  <section class="screen" id="screen-famous"><div id="famous-body"></div></section>
+
+  <!-- SHARE + SAVE TO HOME SCREEN -->
+  <section class="screen" id="screen-share"><div id="share-body"></div></section>
+
+  <!-- SCORE BOOK (7 modes) -->
+  <section class="screen" id="screen-scores"><div id="scores-body"></div></section>
+  <section class="screen" id="screen-score-play"><div id="score-play-body"></div></section>
+  <section class="screen" id="screen-score-win"><div id="score-win-body"></div></section>
+
+</div>
+
+<div id="img-zoom" class="img-zoom hidden" role="dialog" aria-modal="true" aria-label="ছবি বড় করে দেখুন">
+  <button type="button" class="img-zoom-x" id="img-zoom-close" aria-label="ছবি বন্ধ করুন">✕ বন্ধ করুন</button>
+  <div class="img-zoom-body" id="img-zoom-body"></div>
 </div>
 
 <div id="toast"></div>
 <div id="reveal-card"></div>
 <div id="confetti"></div>
+
+<button id="casino-mute" type="button" aria-label="সাউন্ড চালু বা বন্ধ করুন" title="সাউন্ড চালু বা বন্ধ করুন">🔊</button>
+
+<div class="modal-bg hidden" id="cz-modal" role="dialog" aria-modal="true">
+  <div class="modal-box cz-modal-box" id="cz-modal-box"></div>
+</div>
+
+<nav id="bottom-nav" aria-label="প্রধান মেনু">
+  <div class="nav-in">
+    <button class="nav-btn active" data-nav="score" type="button"><span class="ni">🏆</span><span>স্কোর</span></button>
+    <button class="nav-btn" data-nav="learn" type="button"><span class="ni">🎴</span><span>শিখুন</span></button>
+    <button class="nav-btn" data-nav="live" type="button"><span class="ni">🎰</span><span>লাইভ</span></button>
+    <button class="nav-btn" data-nav="more" type="button"><span class="ni">✨</span><span>আরও</span></button>
+    <button class="nav-btn" data-nav="share" type="button"><span class="ni">🔗</span><span>শেয়ার</span></button>
+  </div>
+</nav>
+
+<div class="modal-bg hidden" id="modal-install">
+  <div class="modal-box tall">
+    <h3>📲 ফোনে সেভ করুন</h3>
+    <div id="install-guide"></div>
+    <button class="btn btn-outline modal-close" id="btn-close-install" type="button" style="margin-top:14px;">বুঝেছি</button>
+  </div>
+</div>
 
 <div class="modal-bg hidden" id="modal-about">
   <div class="modal-box">
@@ -738,6 +1261,11 @@
   </div>
 </div>
 
+<script src="games-data.js"></script>
+<script src="games-adda.js"></script>
+<script src="games-casino-1.js"></script>
+<script src="games-casino-2.js"></script>
+<script src="games-intl.js"></script>
 <script>
 (function(){
   "use strict";
@@ -792,10 +1320,14 @@
   function $(sel, root){ return (root||document).querySelector(sel); }
   function $all(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
 
+  var lastScoreScreen = "screen-setup";
   function showScreen(id){
     $all(".screen").forEach(function(s){ s.classList.remove("active"); });
     if(id !== "screen-winner"){ var cf = $("#confetti"); if(cf) cf.innerHTML = ""; }
     $("#"+id).classList.add("active");
+    document.body.classList.toggle("hide-nav", id === "screen-winner");
+    updateNav(id);
+    if(id === "screen-setup" || id === "screen-game"){ lastScoreScreen = id; }
     if(!isPopping){
       try{ history.pushState({screen:id}, "", location.href); }catch(e){}
     }
@@ -1402,11 +1934,20 @@
       $("#modal-about").classList.add("hidden");
       return;
     }
+    if(!$("#modal-install").classList.contains("hidden")){
+      $("#modal-install").classList.add("hidden");
+      return;
+    }
     var current = document.querySelector(".screen.active").id;
     if(current === "screen-winner"){
       showScreen("screen-game");
       return;
     }
+    if(current === "screen-learn-game"){ openLearn(); return; }
+    if(current === "screen-learn"){ goScore(); return; }
+    if(current === "screen-table" || current === "screen-room"){ if(window.Casino){ window.Casino.leave(); return; } goScore(); return; }
+    if(current === "screen-casino" || current === "screen-more" || current === "screen-scores" || current === "screen-score-win"){ goScore(); return; }
+    if(current === "screen-score-play"){ if(window.Scores){ window.Scores.open(); return; } goScore(); return; }
     if(current === "screen-game"){
       renderSetup();
       showScreen("screen-setup");
@@ -1425,6 +1966,841 @@
     isPopping = false;
   });
 
+  /* =====================================================================
+     শিখুন (Learn) · শেয়ার · ইনস্টল ব্যানার   — added in v7
+     All game content lives in games-data.js (window.HAZARI_GAMES).
+     ===================================================================== */
+  var BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+  function bn(v){ return String(v).replace(/[0-9]/g, function(d){ return BN_DIGITS.charAt(+d); }); }
+
+  var LEVELS = {
+    1:{ name:"সহজ",    icon:"🟢", line:"ঝটপট শেখা যায়" },
+    2:{ name:"মাঝারি", icon:"🟡", line:"একটু মন দিয়ে শিখলেই হবে" },
+    3:{ name:"কঠিন",   icon:"🔴", line:"সময় লাগবে, মজাও বেশি" }
+  };
+  var AVATARS = ["🧑","👩","👨","👧","🧔","👵"];
+  var CARD_RE = /^(10|[2-9AKQJ])([♠♥♦♣])$/;
+
+  var learnBuilt = false;
+  var learnScroll = 0;
+
+  function allGames(){ return (window.HAZARI_GAMES && window.HAZARI_GAMES.length) ? window.HAZARI_GAMES : []; }
+  function gameById(id){
+    var G = allGames();
+    for(var i = 0; i < G.length; i++){ if(G[i].id === id) return G[i]; }
+    return null;
+  }
+
+  /* ---------- tiny playing cards ---------- */
+  function isFace(tok){ return CARD_RE.test(tok); }
+  function cardEl(tok, o){
+    o = o || {};
+    var cls = "mc" + (o.size ? " "+o.size : "") + (o.cls ? " "+o.cls : "");
+    var st  = o.style ? ' style="'+o.style+'"' : "";
+    var m;
+    if(tok === "?"){ return '<span class="'+cls+' back"'+st+'></span>'; }
+    if((m = CARD_RE.exec(tok))){
+      var red = (m[2] === "♥" || m[2] === "♦");
+      return '<span class="'+cls+(red ? " red" : "")+'"'+st+'><b>'+m[1]+'</b><i>'+m[2]+'</i></span>';
+    }
+    return '<span class="chip-tok"'+st+'>'+escapeHtml(tok.charAt(0) === "#" ? tok.slice(1) : tok)+'</span>';
+  }
+
+  /* ---------- part 4: one step's animated stage ---------- */
+  function stageHtml(st){
+    st = st || {};
+    var motion = st.motion || "pop", cards = st.cards || [], hi = st.hi || [];
+    var h = '<div class="stage anim-host mo-'+motion+'">';
+    if(st.trump){ h += '<div class="trump"><span>'+st.trump+'</span><small>তুরুপ</small></div>'; }
+    h += '<div class="cards">';
+    cards.forEach(function(c, i){
+      var extra = hi.length ? (hi.indexOf(i) > -1 ? "is-hi" : "is-dim") : "";
+      var style = "--i:"+i;
+      if(motion === "flip" && isFace(c)){
+        h += '<span class="slot" style="'+style+'">'+cardEl("?", {cls:"fa"})+cardEl(c, {cls:"fb "+extra})+'</span>';
+      } else {
+        h += cardEl(c, {cls:extra, style:style});
+      }
+    });
+    h += '</div>';
+    if(st.badge){ h += '<div class="badge fx-'+(st.badge.fx || "pop")+'">'+escapeHtml(st.badge.text)+'</div>'; }
+    return h + '</div>';
+  }
+
+  /* ---------- part 3: dealing animation ---------- */
+  function seatPositions(n, dealer){
+    var pos = [], k;
+    if(n === 1) return [{x:50, y:80}];
+    if(dealer){
+      pos.push({x:50, y:17});
+      for(k = 0; k < n-1; k++){ pos.push({x:100*(k+1)/n, y:82}); }
+      return pos;
+    }
+    for(k = 0; k < n; k++){
+      var th = Math.PI/2 + k*2*Math.PI/n;
+      pos.push({ x:50 + 39*Math.cos(th), y:50 + 33*Math.sin(th) });
+    }
+    return pos;
+  }
+  function seatName(d, k, n){
+    if(d.names && d.names[k]) return d.names[k];
+    if(k === 0) return "তুমি";
+    if(d.teams && n === 4 && k === 2) return "সঙ্গী";
+    return "বন্ধু "+bn(k);
+  }
+  function klondikeHtml(d){
+    var up = ["K♦","7♣","3♥","9♠","A♦","J♣","5♥"], idx = 0, c, r;
+    var h = '<div class="deal anim-host"><div class="felt kl">';
+    for(c = 0; c < 7; c++){
+      for(r = 0; r <= c; r++){
+        h += '<span class="kc" style="left:'+(4.5 + c*13.5).toFixed(1)+'%;top:'+(12 + r*13)+'px;--d:'+(idx*0.07).toFixed(2)+'s">'+
+             cardEl(r === c ? up[c] : "?")+'</span>';
+        idx++;
+      }
+    }
+    h += '</div><div class="deal-pills"><span class="pill">🃏 সারিতে ২৮টা + স্টকে ২৪টা</span></div>'+
+         '<p class="deal-cap">'+escapeHtml(d.caption || "")+'</p></div>';
+    return h;
+  }
+  function dealHtml(g){
+    var d = g.deal || {};
+    if(d.layout === "klondike"){ return klondikeHtml(d); }
+    if(d.layout === "wheel"){ return wheelHtml(d); }
+    var n = d.n || 4, R = d.show || Math.min(d.per || 3, 3);
+    var seats = seatPositions(n, d.dealer), k, r;
+    var hasDeck = d.deck !== false, hasCenter = d.center && d.center.length;
+    var h = '<div class="deal anim-host"><div class="felt">';
+
+    if(hasDeck){
+      h += '<div class="deck" style="--dk:'+(hasCenter ? 40 : 50)+'%"><i></i><i></i><i></i></div>';
+    }
+    if(hasCenter){
+      var flip = !!d.flipCenter;
+      h += '<div class="cc'+(flip ? "" : " pop")+'" style="--cc:'+(hasDeck ? 62 : 50)+'%">';
+      d.center.forEach(function(c, i){
+        var cd = (2.2 + i*0.25).toFixed(2)+"s";
+        h += '<span class="slot" style="--cd:'+cd+'">'+
+             (flip ? cardEl("?", {cls:"fa"})+cardEl(c, {cls:"fb"}) : cardEl(c))+'</span>';
+      });
+      h += '</div>';
+    }
+    for(k = 0; k < n; k++){
+      var p = seats[k];
+      var team = (d.teams && n === 4) ? (k % 2 === 0 ? " ta" : " tb") : "";
+      var av = (d.dealer && k === 0) ? "🎩" : AVATARS[k % AVATARS.length];
+      h += '<div class="seat" style="left:'+p.x.toFixed(1)+'%;top:'+p.y.toFixed(1)+'%">'+
+           '<span class="av'+team+'">'+av+'</span><small>'+escapeHtml(seatName(d, k, n))+'</small></div>';
+    }
+    for(r = 0; r < R; r++){
+      for(k = 0; k < n; k++){
+        var s = seats[k], off = r - (R-1)/2;
+        var lx = s.x + (50 - s.x)*0.55, ly = s.y + (50 - s.y)*0.55;
+        h += '<span class="dc" style="--lx:'+lx.toFixed(1)+'%;--ly:'+ly.toFixed(1)+'%;--ox:'+(off*11).toFixed(0)+'px;--rot:'+(off*9).toFixed(0)+'deg;--d:'+((r*n + k)*0.14).toFixed(2)+'s"></span>';
+      }
+    }
+    h += '</div><div class="deal-pills">';
+    if(d.per){
+      h += '<span class="pill">🃏 প্রত্যেকে: '+(d.perLabel ? escapeHtml(d.perLabel)+" কার্ড" : bn(d.per)+"টা কার্ড")+'</span>';
+    }
+    if(d.teams && n === 4){
+      h += '<span class="pill">🤝 উল্টোদিকের জন সঙ্গী</span>';
+    }
+    h += '</div>';
+    if(d.teams && n === 4){
+      h += '<div class="legend"><span><i style="background:#ffd166"></i>সোনালি জুটি</span><span><i style="background:#ef476f"></i>লাল জুটি</span></div>';
+    }
+    h += '<p class="deal-cap">'+escapeHtml(d.caption || "")+'</p></div>';
+    return h;
+  }
+
+  /* ---------- part 3b: roulette wheel (bonus, not a card game) ---------- */
+  function wheelHtml(d){
+    var order = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+    var reds = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+    var N = order.length, R = 96, r = 60, cx = 100, cy = 100, seg = 360 / N;
+    var h = '<div class="deal"><div class="wheel-wrap"><svg class="wheel" viewBox="0 0 200 200" role="img" aria-label="ইউরোপীয় রুলেটের চাকা">';
+    h += '<circle cx="100" cy="100" r="97" fill="#3a2a12" stroke="#c7a24c" stroke-width="4"/>';
+    for(var i = 0; i < N; i++){
+      var a0 = (-90 + i*seg - seg/2) * Math.PI/180, a1 = (-90 + (i+1)*seg - seg/2) * Math.PI/180;
+      var x0 = cx + R*Math.cos(a0), y0 = cy + R*Math.sin(a0), x1 = cx + R*Math.cos(a1), y1 = cy + R*Math.sin(a1);
+      var n = order[i], col = n === 0 ? "#1e8e5a" : (reds.indexOf(n) >= 0 ? "#b3261e" : "#1c1c1c");
+      h += '<path d="M'+cx+' '+cy+' L'+x0.toFixed(1)+' '+y0.toFixed(1)+' A'+R+' '+R+' 0 0 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+' Z" fill="'+col+'" stroke="#e3c274" stroke-width="0.8"/>';
+      var am = (-90 + (i+0.5)*seg - seg/2) * Math.PI/180, tx = cx + (R-9)*Math.cos(am), ty = cy + (R-9)*Math.sin(am);
+      h += '<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" fill="#fff" font-size="9" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate('+((i+0.5)*seg).toFixed(1)+' '+tx.toFixed(1)+' '+ty.toFixed(1)+')">'+n+'</text>';
+    }
+    h += '<circle cx="100" cy="100" r="34" fill="#173d2e" stroke="#e3c274" stroke-width="3"/>';
+    h += '<text x="100" y="100" fill="#ffe9ad" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="middle">রুলেট</text>';
+    h += '<circle cx="100" cy="100" r="6" fill="#e3c274"/>';
+    h += '</svg><div class="deal-pills"><span class="pill">🟢 ০ (ঘর ১টা)</span><span class="pill">🔴 লাল ১৮টা</span><span class="pill">⚫ কালো ১৮টা</span><span class="pill">মোট ৩৭ ঘর</span></div>'+
+         '<p class="deal-cap">'+escapeHtml(d.caption || "")+'</p></div></div>';
+    return h;
+  }
+
+  /* ---------- part 5b: "টেবিলে বসলে" + quiz ---------- */
+  function tableHtml(g){
+    var t = g.table || {};
+    var say = t.say || ["হাত, ডাক আর বাজি — যা করছেন স্পষ্ট করে বলুন, যাতে সবাই বুঝতে পারে", "“ডাক” মানে হাত ডাকা, “পাস” মানে এই দান ছেড়ে দেওয়া", "সন্দেহ হলে ভদ্রভাবে জিজ্ঞেস করুন — নিয়ম নিয়ে তর্ক নয়"];
+    var sig = t.signals || ["কার্ড সবসময় টেবিলে রাখুন, নিজের কাছে লুকিয়ে রাখবেন না", "হাতের ইশারায় বোঝান — “আরও চাই” বা “থাক”", "পালা এলে তাড়াহুড়ো নয়, নিয়মমতো স্পষ্ট করে বলুন"];
+    var mis = t.mistakes || ["নিয়ম না জেনে বাজি ধরা বা ডাক দেওয়া", "পালা না এলে অন্য কার্ডে হাত দেওয়া", "হারলে বা জিতলে অহংকার বা রাগ দেখানো"];
+    var eti = t.etiquette || ["সবাইকে সম্মানের সাথে ডাকুন, বয়স বা অভিজ্ঞতা যা-ই হোক", "ভার্চুয়াল চিপস মানেই মজা — আসল টাকার কথা তুলবেন না", "অন্যরা ভাবছে যখন চুপ থাকুন, পালা এলে খেলুন"];
+    function list(arr){ return '<ul>'+arr.map(function(x){ return '<li>'+escapeHtml(x)+'</li>'; }).join("")+'</ul>'; }
+    var h = '<p class="subtext">'+(g.bonus ? "চাকা ঘরা এই খেলাটা কার্ডের নয় — তবু টেবিলে বসার আগে এই কথাগুলো জানা ভালো।" : "টেবিলে শুধু নিয়ম জানলেই চলে না — কী বলবেন, কেমন ইশারা করবেন, আর কোন ভুলগুলো এড়াবেন সেটাও জানা দরকার।")+'</p>'+
+      '<div class="tbl-grid">'+
+      '<div class="tbl-block"><h4>🗣️ টেবিলে যা বলবেন</h4>'+list(say)+'</div>'+
+      '<div class="tbl-block"><h4>✋ ইশারা ও সংকেত</h4>'+list(sig)+'</div>'+
+      '<div class="tbl-block"><h4>⚠️ সাধারণ ভুল</h4>'+list(mis)+'</div>'+
+      '<div class="tbl-block"><h4>🤝 শিষ্টাচার</h4>'+list(eti)+'</div>'+
+      '</div>';
+    if(g.quiz && g.quiz.length){
+      h += '<h3 class="g-h" style="margin-top:20px;"><span class="g-n">✓</span>নিজেকে পরীক্ষা করুন (৩টা কুইজ)</h3><div class="quiz" data-quiz="'+g.id+'">';
+      g.quiz.forEach(function(q, qi){
+        h += '<div class="q-item" data-q="'+qi+'" data-a="'+q.a+'"><p>'+bn(qi+1)+'. '+escapeHtml(q.q)+'</p><div class="q-opts">';
+        q.options.forEach(function(o, oi){ h += '<button type="button" class="q-opt" data-o="'+oi+'">'+escapeHtml(o)+'</button>'; });
+        h += '</div><div class="q-why" hidden>'+escapeHtml(q.why || "")+'</div></div>';
+      });
+      h += '</div>';
+    }
+    return h;
+  }
+
+  /* ---------- part 5: points ---------- */
+  function fmtPts(a, neg, unit, plain){
+    return (plain ? "" : (neg ? "−" : "+")) + bn(a) + (unit ? " "+unit : "");
+  }
+  function ptsHtml(r){
+    var v = r.pts, neg = v < 0, unit = (r.unit === undefined) ? "পয়েন্ট" : r.unit;
+    var cls = "pts" + (neg ? " neg" : (r.plain ? " plain" : ""));
+    return '<span class="'+cls+'" data-to="'+Math.abs(v)+'" data-neg="'+(neg ? 1 : 0)+'" data-unit="'+escapeHtml(unit)+'" data-plain="'+(r.plain ? 1 : 0)+'">'+
+           fmtPts(Math.abs(v), neg, unit, r.plain)+'</span>';
+  }
+  function rowHtml(r, i){
+    var cards = r.cards || [];
+    var left = "";
+    if(r.who){ left += '<span class="w-who">'+r.who+'</span>'; }
+    if(cards.length){ left += '<span class="w-cards">'+cards.map(function(c){ return cardEl(c, {size:"sm"}); }).join("")+'</span>'; }
+    var wide = cards.length > 3;
+    var cls = "w-row" + (wide ? " wide" : (left ? "" : " nocards"));
+    var h = '<div class="'+cls+'" style="--i:'+i+'">';
+    if(wide){
+      h += '<span class="w-cards" style="grid-column:1 / -1">'+cards.map(function(c){ return cardEl(c, {size:"sm"}); }).join("")+'</span>';
+      h += '<div class="w-txt">'+(r.who ? r.who+" " : "")+escapeHtml(r.text || "")+'</div>';
+    } else {
+      if(left){ h += '<span class="w-left" style="display:flex;gap:8px;align-items:center">'+left+'</span>'; }
+      h += '<div class="w-txt">'+escapeHtml(r.text || "")+'</div>';
+    }
+    if(typeof r.pts === "number"){ h += ptsHtml(r); }
+    else if(wide || left){ h += '<span></span>'; }
+    return h + '</div>';
+  }
+  function ladderHtml(l){
+    var h = '<div class="ladder"><div class="ld-title">'+escapeHtml(l.title)+'</div>';
+    l.items.forEach(function(it, i){
+      h += '<div class="ld-row" style="--i:'+i+'"><span class="ld-rank">'+bn(i+1)+'</span>'+
+           '<span class="ld-cards">'+it.cards.map(function(c){ return cardEl(c, {size:"xs"}); }).join("")+'</span>'+
+           '<span class="ld-txt"><b>'+escapeHtml(it.name)+'</b><small>'+escapeHtml(it.note)+'</small></span></div>';
+    });
+    return h + '</div>';
+  }
+  /* ---------- "কোন হাত জিতবে" — আসল কার্ডের ছবি দিয়ে উদাহরণ (ইনফোগ্রাফিক) ---------- */
+  var WIN_DUELS = {
+    hazari: { title: "উদাহরণ: কোন হাত ভালো?", rows: [
+      { label: "ভালো হাত", cards: ["A♥","K♠","Q♦","J♣","10♠","9♥","8♦"], note: "বড় কার্ডের সাজানো সেট — হাজারী বানানো সহজ, পয়েন্টও বেশি", win: true },
+      { label: "দুর্বল হাত", cards: ["5♥","6♠","7♦","8♣","3♥","4♠","2♦"], note: "ছোট আর এলোমেলো কার্ড — বানাতে কষ্ট, পয়েন্ট কম", win: false }
+    ], verdict: "যে হাত ভালো সেট বানাতে পারে, সে রাউন্ড শেষে বেশি পয়েন্ট পায় — আর আগে ১০০০-এ পৌঁছায়।" },
+    callbridge: { title: "উদাহরণ: ইস্কাবন তুরুপ — কার কল পাস, কার ভাঙল?", trump: "♠", rows: [
+      { label: "রুবি · কল ৩, পিঠ ৪", cards: ["A♠","K♠","Q♦"], note: "কলের সমান বা ১ বেশি পিঠ → পাস → রুবির নিজের পয়েন্ট +৩", win: true },
+      { label: "মিরা · কল ৩, পিঠ ৫", cards: ["5♥","6♣","7♦"], note: "দুটো বেশি পিঠ → কল ভাঙা → মিরার নিজের পয়েন্ট −৩", win: false }
+    ], verdict: "৪ জন আলাদা খেলেন — কেউ কারও সঙ্গী নন। ইস্কাবন ♠ সবসময় তুরুপ। ৮ বা তার বেশি কল পাস হলে +১৩, ভাঙলে −কল।" },
+    spades: { title: "উদাহরণ: স্পেডস ভাঙা, কার ট্রিক?", trump: "♠", rows: [
+      { label: "খেলোয়াড় ১", cards: ["A♠","K♠","5♥"], note: "♠ তুরুপ — A♠ সবচেয়ে বড়", win: true },
+      { label: "খেলোয়াড় ২", cards: ["Q♥","J♥","10♥"], note: "♥ কার্ড ♠-এর কাছে হারে", win: false }
+    ], verdict: "স্পেডস ভাঙা থাকলে ♠A দিয়ে ট্রিক নেওয়া প্রায় নিশ্চিত।" },
+    baccarat: { title: "উদাহরণ: কোন হাত ৯-এর কাছে?", rows: [
+      { label: "প্লেয়ার", cards: ["K♠","9♦"], note: "K = ০, ৯ = ৯ → মোট ৯", win: true },
+      { label: "ব্যাংকার", cards: ["7♥","5♣"], note: "৭ + ৫ = ১২ → শেষ অঙ্ক ২", win: false }
+    ], verdict: "প্লেয়ার ৯ বনাম ব্যাংকার ২ → প্লেয়ার জিতেছে। ৯-এর সবচেয়ে কাছে যে হাত, সে-ই জেতে।" },
+    bridge: { title: "উদাহরণ: চুক্তি ৪♠, তুরুপ ♠ — কার ট্রিক?", trump: "♠", rows: [
+      { label: "ডিক্লেয়ারার", cards: ["A♠","K♠","Q♠"], note: "তুরুপের টপ কার্ড — ট্রিক নিশ্চিত", win: true },
+      { label: "বিপক্ষ", cards: ["A♥","K♥","Q♥"], note: "♥ দিয়ে ♠-কে হারানো যায় না", win: false }
+    ], verdict: "ডিক্লেয়ারার দল তুরুপ ♠ দিয়ে ট্রিক তুলে ১০ হাত (৬ + ৪) পূর্ণ করবে।" }
+  };
+  function duelHtml(g){
+    var d = WIN_DUELS[g.id]; if(!d) return "";
+    var h = '<div class="duel" data-duel="'+g.id+'"><div class="duel-title">🃏 '+escapeHtml(d.title)+(d.trump ? ' <span class="duel-trump">তুরুপ '+d.trump+'</span>' : '')+'</div>';
+    d.rows.forEach(function(r, i){
+      h += '<div class="duel-row '+(r.win?'win':'lose')+'" style="--i:'+i+'">' +
+        '<div class="duel-head"><span class="duel-lab">'+escapeHtml(r.label)+'</span>'+(r.win ? '<span class="duel-cup">🏆 জেতে</span>' : '<span class="duel-x">হারে</span>')+'</div>' +
+        '<div class="duel-cards">'+r.cards.map(function(c, k){ return '<span class="duel-c" style="--k:'+k+'">'+cardEl(c, {size:"sm"})+'</span>'; }).join("")+'</div>' +
+        '<div class="duel-note">'+escapeHtml(r.note)+'</div></div>';
+    });
+    if(d.verdict) h += '<div class="duel-verdict">✅ '+escapeHtml(d.verdict)+'</div>';
+    return h + '</div>';
+  }
+  function winHtml(g){
+    var w = g.win || {}, h = "";
+    if(w.intro){ h += '<p class="w-intro">'+escapeHtml(w.intro)+'</p>'; }
+    if(WIN_DUELS[g.id]){ h += duelHtml(g); }
+    if(g.ladder){ h += ladderHtml(g.ladder); }
+    h += '<div class="w-rows" data-count>'+(w.rows || []).map(rowHtml).join("")+'</div>';
+    if(w.total){
+      h += '<div class="w-total" data-count><span>'+escapeHtml(w.total.text)+'</span>'+ptsHtml({pts:w.total.pts, unit:w.total.unit, plain:true})+'</div>';
+    }
+    if(w.result){ h += '<div class="w-result">'+escapeHtml(w.result)+'</div>'; }
+    if(w.tip){ h += '<div class="tip"><b>মনে রাখো 💡</b><p>'+escapeHtml(w.tip)+'</p></div>'; }
+    return h;
+  }
+
+  /* ---------- শেখার পেজের ছবি (চিটশিট/র‍্যাংকিং): পুরোটা দেখা যায়, ট্যাপে পুরো পর্দায় বড় ---------- */
+  var LEARN_CHARTS = {
+    holdem: { img: "holdem-cheatsheet", title: "🃏 পোকার হাতের র‍্যাংকিং চিটশিট", alt: "পোকার হাতের র‍্যাংকিং চিটশিট — রয়্যাল ফ্লাশ থেকে হাই কার্ড পর্যন্ত ১০টা হাতের ছবি", cap: "উপরে বাঁ দিক থেকে: ১ রয়্যাল ফ্লাশ (সবচেয়ে বড়) … ১০ হাই কার্ড (সবচেয়ে ছোট)। পুরো ছবি কাটা নেই — ট্যাপ করলে পুরো পর্দায় বড় হবে, বন্ধের বাটন থাকবে।" },
+    teenpatti: { img: "teenpatti-ranking", title: "🃏 তিন পাত্তির হাতের র‍্যাংকিং", alt: "তিন পাত্তির র‍্যাংকিং ছবি — ট্রেইল, পিউর সিকোয়েন্স, সিকোয়েন্স, কালার, পেয়ার ও হাই কার্ডের উদাহরণ", cap: "উপর থেকে নিচে: ট্রেইল (১) সবচেয়ে বড় … হাই কার্ড (৬) সবচেয়ে ছোট। পুরো ছবি কাটা নেই — ট্যাপ করলে পুরো পর্দায় বড় হবে, বন্ধের বাটন থাকবে।" }
+  };
+  function learnChartHtml(g){
+    var c = LEARN_CHARTS[g.id]; if(!c) return "";
+    return '<figure class="learn-chart panel" data-zoom="' + c.img + '" role="button" tabindex="0" aria-label="' + escapeHtml(c.title) + ' — ট্যাপ করে পুরো পর্দায় বড় করে দেখুন">' +
+      '<figcaption class="lc-title"><b>' + c.title + '</b><small>🔍 ট্যাপ করলে পুরো পর্দায় বড় হবে</small></figcaption>' +
+      '<picture><source srcset="img/' + c.img + '.webp" type="image/webp">' +
+      '<img src="img/' + c.img + '.jpg" alt="' + escapeHtml(c.alt) + '" loading="lazy" decoding="async" data-img="' + c.img + '" onerror="this.closest(\'.learn-chart\').style.display=\'none\'"></picture>' +
+      '<div class="lc-cap">' + escapeHtml(c.cap) + '</div></figure>';
+  }
+
+  /* ---------- whole game page ---------- */
+  function section(no, title, body){
+    return '<section class="g-sec panel reveal"><h3 class="g-h"><span class="g-n">'+bn(no)+'</span>'+title+'</h3>'+body+'</section>';
+  }
+  function gameHtml(g){
+    var G = allGames(), idx = G.indexOf(g), lv = LEVELS[g.level] || LEVELS[1];
+    var vars = '--g1:'+g.c1+';--g2:'+g.c2;
+    var gl = g.glance || {};
+    var h = '<div style="'+vars+'">';
+
+    h += '<div class="g-hero"><button class="g-back" data-act="learn-list">← সব খেলা</button>'+
+         '<div class="g-hero-row"><div class="g-hero-emo">'+g.emoji+'</div><div>'+
+         '<div class="g-no">'+bn(idx+1)+' / '+bn(G.length)+'</div><h2>'+escapeHtml(g.name)+'</h2>'+
+         '<div class="g-sub">'+escapeHtml(g.sub || "")+' · '+lv.icon+' '+lv.name+'</div></div></div>'+
+         '<div class="dec">♠</div></div>';
+
+    h += section(1, "এক নজরে",
+      '<div class="glance">'+
+        '<div class="gl" style="--i:0"><span class="gl-ic">👥</span><b>'+escapeHtml(gl.players || "")+'</b><small>কয়জন</small></div>'+
+        '<div class="gl" style="--i:1"><span class="gl-ic">🃏</span><b>'+escapeHtml(gl.cards || "")+'</b><small>কয়টা কার্ড</small></div>'+
+        '<div class="gl" style="--i:2"><span class="gl-ic">⏱️</span><b>'+escapeHtml(gl.time || "")+'</b><small>কতক্ষণ</small></div>'+
+        '<div class="gl lv-'+g.level+'" style="--i:3"><span class="gl-ic">'+new Array(g.level+1).join("⭐")+'</span><b>'+lv.name+'</b><small>লেভেল</small></div>'+
+      '</div>');
+
+    if(g.live){
+      h += '<button class="live-cta" data-act="live-play" data-livegame="'+g.id+'" id="live-cta-'+g.id+'">🎰 লাইভ খেলুন <small>বন্ধুদের সাথে এই টেবিলে</small></button>';
+    }
+
+    h += section(2, "উদ্দেশ্য কি?", '<div class="goal"><span class="goal-ic">🎯</span><p>'+escapeHtml(g.goal)+'</p></div>');
+
+    h += section(3, "কার্ড কিভাবে বাটবে?", dealHtml(g));
+
+    var steps = '<ol class="steps">';
+    (g.steps || []).forEach(function(s, i){
+      steps += '<li class="step reveal"><div class="st-top"><span class="st-ic">'+s.icon+'<em>'+bn(i+1)+'</em></span>'+
+               '<div><div class="st-title">'+escapeHtml(s.title)+'</div><p class="st-txt">'+escapeHtml(s.text)+'</p></div></div>'+
+               stageHtml(s.stage)+'</li>';
+    });
+    h += section(4, "কিভাবে খেলবে?", steps + '</ol>');
+
+    if(LEARN_CHARTS[g.id]) h += learnChartHtml(g);
+
+    h += section(5, "জিতবে কে?", winHtml(g));
+
+    h += section(6, "টেবিলে বসলে", tableHtml(g));
+
+    if(g.scoreLink){
+      h += '<button class="btn btn-primary g-score-btn" data-act="goto-score">🏆 হাজারীর স্কোর লিখতে চলুন</button>';
+    }
+
+    var prev = G[idx-1], next = G[idx+1];
+    h += '<div class="g-nav">'+
+      (prev ? '<button data-open="'+prev.id+'"><small>← আগের খেলা</small>'+escapeHtml(prev.name)+'</button>' : '<button class="only"></button>')+
+      (next ? '<button data-open="'+next.id+'"><small>পরের খেলা →</small>'+escapeHtml(next.name)+'</button>' : '<button class="only"></button>')+
+      '</div></div>';
+    return h;
+  }
+
+  /* ---------- list screen ---------- */
+  function renderLearnList(){
+    var host = $("#learn-list"), G = allGames();
+    if(!G.length){
+      host.innerHTML = '<div class="panel"><p class="subtext" style="margin:0">গেমের তথ্য লোড হয়নি। একবার ইন্টারনেট চালু করে অ্যাপটা খুলুন।</p></div>';
+      return false;
+    }
+    var html = "", used = {};
+    var cats = window.GAME_CATS || [];
+    function grid(items){
+      var h = '<div class="l-grid">';
+      items.forEach(function(g){
+        var no = G.indexOf(g);
+        h += '<button class="l-tile" data-game="'+g.id+'" style="--g1:'+g.c1+';--g2:'+g.c2+';--i:'+no+'">'+
+             '<span class="l-no">'+bn(no+1)+'</span><span class="l-emo">'+g.emoji+'</span>'+
+             '<span class="l-name">'+escapeHtml(g.name)+'</span><span class="l-sub">'+escapeHtml(g.sub || "")+'</span>'+
+             (g.bonus ? '<span class="l-bonus">বোনাস · কার্ড নয়</span>' : '')+
+             (g.live ? '<span class="l-bonus">🎰 লাইভ আছে</span>' : '')+
+             '<span class="l-meta">👥 '+escapeHtml((g.glance && g.glance.players) || "")+'</span></button>';
+      });
+      return h + '</div>';
+    }
+    cats.forEach(function(c){
+      var items = G.filter(function(g){ return g.cat === c.id; });
+      if(!items.length) return;
+      items.forEach(function(g){ used[g.id] = 1; });
+      html += '<div class="l-sec l-cat"><h3>'+(c.icon||"")+' '+escapeHtml(c.name)+' <small>— '+escapeHtml(c.line||"")+'</small></h3>'+grid(items)+'</div>';
+    });
+    var rest = G.filter(function(g){ return !used[g.id]; });
+    if(rest.length){
+      html += '<div class="l-sec l-cat"><h3>🃏 আরও খেলা</h3>'+grid(rest)+'</div>';
+    }
+    host.innerHTML = html;
+    return true;
+  }
+
+  /* ---------- scroll-triggered animation + count-up ---------- */
+  function runCounters(root){
+    $all(".pts[data-to]", root).forEach(function(el){
+      var a = +el.getAttribute("data-to"), neg = el.getAttribute("data-neg") === "1";
+      var unit = el.getAttribute("data-unit") || "", plain = el.getAttribute("data-plain") === "1";
+      var t0 = null, dur = 900;
+      if(el._raf) cancelAnimationFrame(el._raf);
+      function step(ts){
+        if(t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0)/dur), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmtPts(Math.round(a*e), neg, unit, plain);
+        if(p < 1){ el._raf = requestAnimationFrame(step); }
+      }
+      el._raf = requestAnimationFrame(step);
+    });
+  }
+  var io = null;
+  if("IntersectionObserver" in window){
+    io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        var el = e.target;
+        if(e.isIntersecting){
+          el.classList.add("in");
+          if(el.classList.contains("anim-host")){ el.classList.add("play"); }
+          if(el.hasAttribute("data-count")){ runCounters(el); }
+        } else if(el.classList.contains("anim-host")){
+          el.classList.remove("play");
+        }
+      });
+    }, { threshold:0.12 });
+  }
+  function watch(root){
+    $all(".reveal, .anim-host, [data-count]", root).forEach(function(el){
+      if(io){ io.observe(el); return; }
+      el.classList.add("in");
+      if(el.classList.contains("anim-host")){ el.classList.add("play"); }
+    });
+  }
+
+  /* ---------- opening screens ---------- */
+  function openLearn(){
+    if(!learnBuilt){ learnBuilt = renderLearnList(); }
+    showScreen("screen-learn");
+    window.scrollTo(0, learnScroll || 0);
+  }
+  function openGame(id){
+    var g = gameById(id);
+    if(!g) return;
+    if(document.querySelector(".screen.active").id === "screen-learn"){
+      learnScroll = window.pageYOffset || 0;
+    }
+    $("#learn-game").innerHTML = gameHtml(g);
+    showScreen("screen-learn-game");
+    window.scrollTo(0, 0);
+    watch($("#learn-game"));
+  }
+  function goScore(){
+    showScreen(lastScoreScreen === "screen-game" ? "screen-game" : "screen-setup");
+    window.scrollTo(0, 0);
+  }
+
+  document.addEventListener("click", function(ev){
+    var t = ev.target.closest ? ev.target.closest("[data-game],[data-open],[data-act]") : null;
+    if(!t) return;
+    if(t.hasAttribute("data-game")){ openGame(t.getAttribute("data-game")); return; }
+    if(t.hasAttribute("data-open")){ openGame(t.getAttribute("data-open")); return; }
+    var act = t.getAttribute("data-act");
+    if(act === "learn-list"){ openLearn(); }
+    else if(act === "share-back"){ showScreen(shareFrom); window.scrollTo(0, 0); }
+    else if(act === "open-famous"){ openFamous(); }
+    else if(act === "famous-back"){ showScreen(famousFrom); window.scrollTo(0, 0); }
+    else if(act === "share-wa"){ window.open("https://wa.me/?text=" + encodeURIComponent(SHARE_TEXT + " " + appLink()), "_blank"); }
+    else if(act === "share-copy"){ copyLink(appLink()); }
+    else if(act === "share-native"){
+      if(navigator.share){ navigator.share({ title:"হাজারী স্কোর", text:SHARE_TEXT, url:appLink() }).catch(function(err){ if(!err || err.name !== "AbortError") copyLink(appLink()); }); }
+      else copyLink(appLink());
+    }
+    else if(act === "goto-score"){ goScore(); }
+    else if(act === "other-scores"){ if(window.Scores) window.Scores.open(); }
+    else if(act === "live-play"){
+      var gid = t.getAttribute("data-livegame");
+      if(gid){ try{ sessionStorage.setItem("casino_pick_game", gid); }catch(e){} }
+      if(window.Casino) window.Casino.open(); else showToast("লাইভ অংশ এখনো লোড হয়নি");
+    }
+  });
+
+  function updateNav(id){
+    var k = "score";
+    if(id === "screen-learn" || id === "screen-learn-game" || id === "screen-famous") k = "learn";
+    else if(id === "screen-casino" || id === "screen-room" || id === "screen-table") k = "live";
+    else if(id === "screen-more" || id === "screen-scores" || id === "screen-score-play" || id === "screen-score-win") k = "more";
+    $all("#bottom-nav .nav-btn").forEach(function(b){
+      if(b.getAttribute("data-nav") === "share") return;
+      var on = (b.getAttribute("data-nav") === k);
+      b.classList.toggle("active", on);
+      if(on){ b.setAttribute("aria-current", "page"); } else { b.removeAttribute("aria-current"); }
+    });
+  }
+  $all("#bottom-nav .nav-btn").forEach(function(b){
+    b.addEventListener("click", function(){
+      var k = b.getAttribute("data-nav");
+      var cur = document.querySelector(".screen.active").id;
+      if(k === "score"){
+        if(cur === "screen-setup" || cur === "screen-game"){ window.scrollTo({top:0, behavior:"smooth"}); }
+        else { goScore(); }
+      } else if(k === "learn"){
+        if(cur === "screen-learn"){ window.scrollTo({top:0, behavior:"smooth"}); }
+        else { openLearn(); }
+      } else if(k === "live"){
+        if(cur === "screen-casino"){ window.scrollTo({top:0, behavior:"smooth"}); }
+        else if(window.Casino){ window.Casino.open(); }
+        else { showToast("লাইভ অংশ এখনো লোড হয়নি"); }
+      } else if(k === "more"){
+        if(cur === "screen-more"){ window.scrollTo({top:0, behavior:"smooth"}); }
+        else if(window.Extras){ window.Extras.openMore(); }
+        else { window.scrollTo({top:0, behavior:"smooth"}); }
+      } else if(k === "share"){
+        openShare();
+      }
+    });
+  });
+
+  /* ---------- বিখ্যাত ক্যাসিনো (১২টা কার্ড, নিজে আঁকা ব্যানার, Google Maps সার্চ) ---------- */
+  var FAMOUS_CASINOS = [
+    { id: "monte-carlo", name: "Casino de Monte-Carlo", country: "মোনাকো", city: "Monte Carlo", addr: "Place du Casino, 98000 Monaco", mapCity: "Monte Carlo", art: 0, pal: ["#1b2735", "#8e2de2", "#f7b733"],
+      line: "১৬০ বছরের পুরনো রাজকীয় ক্যাসিনো — বিলাসী স্থাপত্য আর রুলেটের জন্য বিখ্যাত; এখানে ব্যাকারাট, রুলেট আর পোকার টেবিলই বেশি চলে।" },
+    { id: "bellagio", name: "Bellagio", country: "আমেরিকা", city: "Las Vegas", addr: "3600 Las Vegas Blvd S, Las Vegas, NV 89109", mapCity: "Las Vegas", art: 2, pal: ["#0f2027", "#2c5364", "#f7971e"],
+      line: "ফোয়ারা শো আর ঝাড়বাতির বিলাসী হলের জন্য বিখ্যাত; বড় বাজির পোকার (Hold'em), ব্যাকারাট আর রুলেটই বেশি চলে।" },
+    { id: "wynn", name: "Wynn Las Vegas", country: "আমেরিকা", city: "Las Vegas", addr: "3131 Las Vegas Blvd S, Las Vegas, NV 89109", mapCity: "Las Vegas", art: 2, pal: ["#3a1c71", "#b83280", "#ffb347"],
+      line: "আধুনিক সাজ আর প্রশস্ত ক্যাসিনো ফ্লোরের জন্য বিখ্যাত; হাই-লিমিট পোকার, ব্ল্যাকজ্যাক আর রুলেটে ভরা।" },
+    { id: "venetian-macao", name: "The Venetian Macao", country: "ম্যাকাও (চীন)", city: "Cotai", addr: "Estrada da Baía de N. Senhora da Esperança, Cotai", mapCity: "Cotai", art: 0, pal: ["#134e5e", "#71b280", "#f7d774"],
+      line: "ভেনিসের খাল আর গন্ডোলার আদলে বানানো এশিয়ার সবচেয়ে বড় ক্যাসিনো হল; ব্যাকারাট আর পোকার টেবিলই সবচেয়ে বেশি চলে।" },
+    { id: "marina-bay-sands", name: "Marina Bay Sands", country: "সিঙ্গাপুর", city: "সিঙ্গাপুর", addr: "10 Bayfront Avenue, Singapore 018956", mapCity: "Singapore", art: 1, pal: ["#0b486b", "#3b8686", "#f7ca18"],
+      line: "ছাদের ইনফিনিটি পুল আর তিন টাওয়ারের জন্য বিখ্যাত; ব্যাকারাট, রুলেট আর ব্ল্যাকজ্যাকই বেশি চলে।" },
+    { id: "nagaworld", name: "NagaWorld", country: "কম্বোডিয়া", city: "Phnom Penh", addr: "Samdech Techo Hun Sen Park, Phnom Penh", mapCity: "Phnom Penh", art: 1, pal: ["#41295a", "#2f0743", "#f39c12"],
+      line: "কম্বোডিয়ার রাজধানীর সবচেয়ে বড় রিসর্ট-ক্যাসিনো; ব্যাকারাট, রুলেট আর পোকার টেবিলে ভরা।" },
+    { id: "baden-baden", name: "Casino Baden-Baden", country: "জার্মানি", city: "Baden-Baden", addr: "Kaiserallee 1, 76530 Baden-Baden", mapCity: "Baden-Baden", art: 3, pal: ["#232526", "#7f5a83", "#f8cdda"],
+      line: "জার্মানির ব্ল্যাক ফরেস্টের ধারে ২০০ বছরের পুরনো ইউরোপীয় ক্যাসিনো; রুলেট আর ব্ল্যাকজ্যাকের জন্য বিখ্যাত।" },
+    { id: "hippodrome", name: "The Hippodrome Casino", country: "যুক্তরাজ্য", city: "London", addr: "Cranbourn Street, Leicester Square, London WC2H 7JH", mapCity: "London", art: 3, pal: ["#2c3e50", "#9b2226", "#e9c46a"],
+      line: "লন্ডনের পুরনো থিয়েটার ভবনে বানানো প্রাণবন্ত ক্যাসিনো; রুলেট, পোকার আর ব্ল্যাকজ্যাকই বেশি চলে।" },
+    { id: "barcelona", name: "Casino de Barcelona", country: "স্পেন", city: "Barcelona", addr: "Carrer de la Marina 19-21, 08005 Barcelona", mapCity: "Barcelona", art: 2, pal: ["#1a2a6c", "#b21f1f", "#fdbb2d"],
+      line: "বন্দরের পাশে আধুনিক ক্যাটালান ক্যাসিনো; রুলেট, ব্ল্যাকজ্যাক আর পোকার টেবিলে ভরা।" },
+    { id: "crown-melbourne", name: "Crown Melbourne", country: "অস্ট্রেলিয়া", city: "Melbourne", addr: "8 Whiteman Street, Southbank VIC 3006", mapCity: "Melbourne", art: 1, pal: ["#141e30", "#243b55", "#f2994a"],
+      line: "অস্ট্রেলিয়ার সবচেয়ে বড় ক্যাসিনো কমপ্লেক্স; ব্যাকারাট, পোকার আর রুলেটই বেশি চলে।" },
+    { id: "sun-city", name: "Sun City Casino", country: "দক্ষিণ আফ্রিকা", city: "North West", addr: "R556, Sun City, 0316", mapCity: "Sun City", art: 0, pal: ["#3e5151", "#8e4b10", "#f6c453"],
+      line: "জঙ্গলের মাঝে গড়া বিনোদন-সিটি; রুলেট, ব্ল্যাকজ্যাক আর পোকার টেবিল আছে।" },
+    { id: "atlantis", name: "Atlantis Paradise Island", country: "বাহামা", city: "Nassau", addr: "Casino Drive, Paradise Island", mapCity: "Nassau", art: 2, pal: ["#003973", "#0a8f8c", "#f9d423"],
+      line: "সমুদ্রের ধারে পানির নিচের থিমের ক্যাসিনো; ব্যাকারাট, রুলেট আর পোকারই বেশি চলে।" }
+  ];
+  function famBanner(c, i) {
+    var gid = "fam-g-" + i, g = '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c.pal[0] + '"/><stop offset=".55" stop-color="' + c.pal[1] + '"/><stop offset="1" stop-color="' + c.pal[2] + '"/></linearGradient></defs><rect width="400" height="110" fill="url(#' + gid + ')"/>';
+    // glowing moon + sparkles
+    g += '<circle cx="330" cy="26" r="17" fill="#fff3c4" opacity=".28"/><circle cx="330" cy="26" r="11" fill="#fff3c4" opacity=".85"/>';
+    var stars = [[24, 18], [58, 30], [92, 14], [140, 22], [186, 12], [228, 24], [262, 16], [300, 34], [368, 22]];
+    stars.forEach(function (p, k) { g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (k % 3 === 0 ? 2 : 1.3) + '" fill="#fff" opacity=".7"/>'; });
+    if (c.art === 0) {            // palace: domes, arches, chandelier
+      g += '<g fill="#120b2e" opacity=".85"><path d="M0 110 V74 H58 V110Z"/><path d="M62 110 V64 Q92 28 122 64 V110Z"/><path d="M128 110 V72 H190 V110Z"/><path d="M196 110 V60 Q232 20 268 60 V110Z"/><path d="M274 110 V70 H340 V110Z"/><path d="M346 110 V62 Q372 34 400 62 V110Z"/></g>';
+      g += '<g fill="' + c.pal[2] + '" opacity=".95"><path d="M96 26 l6 10 h-12Z"/><path d="M232 18 l7 11 h-14Z"/><circle cx="92" cy="40" r="4"/><circle cx="232" cy="34" r="4"/></g>';
+      g += '<g fill="#ffe6a3" opacity=".85">';
+      for (var x = 8; x < 396; x += 26) g += '<path d="M' + x + ' 88 q6 -12 12 0 v14 h-12Z"/>';
+      for (var x2 = 198; x2 < 268; x2 += 18) g += '<rect x="' + x2 + '" y="70" width="4" height="8"/>';
+      g += '</g>';
+    } else if (c.art === 1) {     // towers: skyscrapers with lit windows
+      g += '<g fill="#0c1230" opacity=".9"><rect x="18" y="50" width="46" height="60"/><rect x="72" y="30" width="54" height="80"/><rect x="134" y="58" width="40" height="52"/><rect x="182" y="40" width="46" height="70"/><rect x="236" y="66" width="38" height="44"/><rect x="282" y="46" width="42" height="64"/><rect x="332" y="70" width="52" height="40"/></g>';
+      g += '<g fill="' + c.pal[2] + '" opacity=".9"><rect x="88" y="20" width="22" height="10"/><rect x="196" y="30" width="18" height="10"/><rect x="294" y="36" width="18" height="10"/></g>';
+      g += '<g fill="#fff1b8" opacity=".85">';
+      [[26, 58, 30], [80, 40, 38], [192, 50, 30], [290, 54, 26], [340, 78, 38]].forEach(function (b) {
+        for (var yy = b[1]; yy < b[1] + b[2]; yy += 12) for (var xx = b[0]; xx < b[0] + 34; xx += 10) g += '<rect x="' + xx + '" y="' + yy + '" width="5" height="6"/>';
+      });
+      g += '</g>';
+    } else if (c.art === 2) {     // resort: tower + palm + sea wave
+      g += '<g fill="#0b1a2e" opacity=".88"><rect x="150" y="22" width="70" height="74"/><rect x="232" y="38" width="40" height="58"/><rect x="80" y="48" width="44" height="48"/></g>';
+      g += '<g fill="' + c.pal[2] + '" opacity=".95"><rect x="146" y="16" width="78" height="7" rx="3"/><rect x="12" y="56" width="9" height="40"/><path d="M16 54 q-26 -18 -36 2 q22 -8 36 6Z"/><path d="M16 54 q26 -20 38 0 q-22 -10 -38 8Z"/><path d="M16 54 q4 -26 24 -30 q-14 14 -18 32Z"/></g>';
+      g += '<g fill="#fff3c4" opacity=".85">';
+      for (var y3 = 32; y3 < 90; y3 += 14) for (var x3 = 158; x3 < 214; x3 += 12) g += '<rect x="' + x3 + '" y="' + y3 + '" width="6" height="7"/>';
+      g += '</g>';
+      g += '<path d="M0 96 Q40 86 80 96 T160 96 T240 96 T320 96 T400 96 V110 H0Z" fill="#e8fbff" opacity=".22"/><path d="M0 103 Q50 95 100 103 T200 103 T300 103 T400 103 V110 H0Z" fill="#062033" opacity=".65"/>';
+    } else {                      // classic: pediment + columns + red carpet glow
+      g += '<g fill="#1c1424" opacity=".9"><path d="M60 44 L200 12 L340 44Z"/><rect x="66" y="44" width="268" height="8"/><rect x="74" y="54" width="18" height="42"/><rect x="116" y="54" width="18" height="42"/><rect x="158" y="54" width="18" height="42"/><rect x="200" y="54" width="18" height="42"/><rect x="242" y="54" width="18" height="42"/><rect x="284" y="54" width="18" height="42"/><rect x="316" y="54" width="18" height="42"/><rect x="58" y="96" width="284" height="14"/></g>';
+      g += '<g fill="' + c.pal[2] + '" opacity=".95"><circle cx="200" cy="30" r="7"/><rect x="196" y="36" width="8" height="8"/></g>';
+      g += '<g fill="#ffe6a3" opacity=".8"><rect x="82" y="62" width="3" height="26"/><rect x="124" y="62" width="3" height="26"/><rect x="166" y="62" width="3" height="26"/><rect x="208" y="62" width="3" height="26"/><rect x="250" y="62" width="3" height="26"/><rect x="292" y="62" width="3" height="26"/></g>';
+      g += '<path d="M150 110 L200 76 L250 110Z" fill="#a4161a" opacity=".8"/>';
+    }
+    return '<svg viewBox="0 0 400 110" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + escapeHtml(c.name) + ' এর আঁকা ব্যানার">' + g + '</svg>';
+  }
+  var famousFrom = "screen-setup";
+  function openFamous(){
+    var cur = document.querySelector(".screen.active");
+    if(cur && cur.id !== "screen-famous") famousFrom = cur.id;
+    var host = document.getElementById("famous-body"); if(!host) return;
+    var h = '<div class="fam-top"><button class="g-back" data-act="famous-back" id="famous-back">← ফিরে যান</button></div>' +
+      '<div class="panel fam-hero"><h2>🌍 বিখ্যাত ক্যাসিনো</h2>' +
+      '<p class="subtext">পৃথিবীর ১২টা নামী ক্যাসিনো — কোন দেশে, কোন শহরে, ঠিকানা কী, আর কেন বিখ্যাত। নিচের <b>মানচিত্রে দেখুন</b> বাটনে চাপলে Google Maps-এ ওই ক্যাসিনোর নাম আর শহর দিয়ে সার্চ খুলবে।</p></div>' +
+      '<figure class="imgban fam-banner" id="fam-banner"><picture><source srcset="img/montecarlo.webp" type="image/webp"><img src="img/montecarlo.jpg" alt="মন্টে কার্লোর রাত — ক্যাসিনো ভবন, গাড়ি, রুলেট আর তাসের পোস্টার" loading="lazy" decoding="async" data-img="montecarlo" onerror="this.closest(\'.imgban\').style.display=\'none\'"></picture></figure>' +
+      '<div class="fam-grid" id="fam-grid">';
+    FAMOUS_CASINOS.forEach(function(c, i){
+      var q = encodeURIComponent(c.name + ", " + c.mapCity);
+      var mapHref = "https://www.google.com/maps/search/?api=1&query=" + q;
+      h += '<article class="fam-card" data-fam="' + c.id + '" style="--i:' + i + '">' +
+        '<div class="fam-ban">' + famBanner(c, i) + '</div>' +
+        '<div class="fam-body">' +
+          '<h3 class="fam-name">' + escapeHtml(c.name) + '</h3>' +
+          '<div class="fam-loc"><span class="fam-chip">🌍 ' + escapeHtml(c.country) + '</span><span class="fam-chip">🏙️ ' + escapeHtml(c.city) + '</span></div>' +
+          '<p class="fam-addr"><span aria-hidden="true">📍</span> ' + escapeHtml(c.addr) + '</p>' +
+          '<p class="fam-line">' + escapeHtml(c.line) + '</p>' +
+          '<a class="btn btn-outline btn-sm fam-map" href="' + escapeHtml(mapHref) + '" target="_blank" rel="noopener" data-map="' + escapeHtml(c.name + ", " + c.city) + '">🗺️ মানচিত্রে দেখুন</a>' +
+        '</div></article>';
+    });
+    h += '</div><p class="fam-note" id="fam-note">⚠️ যাওয়ার আগে বয়সের নিয়ম ও পোশাকের নিয়ম জেনে নিন, দেশভেদে আলাদা হয়।</p>';
+    host.innerHTML = h;
+    showScreen("screen-famous");
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- ছবি ট্যাপে পুরো পর্দায় বড় (চিটশিট/র‍্যাংকিং) ---------- */
+  function openImgZoom(name, alt){
+    var box = document.getElementById("img-zoom"), body = document.getElementById("img-zoom-body");
+    if(!box || !body) return;
+    body.innerHTML = '<picture><source srcset="img/' + name + '.webp" type="image/webp"><img src="img/' + name + '.jpg" alt="' + escapeHtml(alt || "") + '" data-zoom-img="' + name + '"></picture>';
+    box.classList.remove("hidden");
+    document.body.classList.add("zoom-open");
+  }
+  function closeImgZoom(){
+    var box = document.getElementById("img-zoom"); if(!box) return;
+    box.classList.add("hidden");
+    var body = document.getElementById("img-zoom-body"); if(body) body.innerHTML = "";
+    document.body.classList.remove("zoom-open");
+  }
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    var z = t.closest ? t.closest("[data-zoom]") : null;
+    if(z){ var im = z.querySelector("img"); openImgZoom(z.getAttribute("data-zoom"), im ? im.alt : ""); return; }
+    if(t.closest && t.closest("#img-zoom-close")){ closeImgZoom(); return; }
+    var box = document.getElementById("img-zoom");
+    if(box && !box.classList.contains("hidden") && (t === box || (t.closest && t.closest(".img-zoom-body") && !t.closest("img")))){ closeImgZoom(); }
+  });
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape"){ closeImgZoom(); return; }
+    if((ev.key === "Enter" || ev.key === " ") && ev.target && ev.target.closest && ev.target.closest("[data-zoom]")){ ev.preventDefault(); var z = ev.target.closest("[data-zoom]"); var im = z.querySelector("img"); openImgZoom(z.getAttribute("data-zoom"), im ? im.alt : ""); }
+  });
+
+  /* ---------- share ---------- */
+  var SHARE_TEXT = "আমাদের কার্ড খেলার অ্যাপটা দেখো — ১৯টা খেলা শেখা যায়, বন্ধুদের সাথে লাইভ খেলাও যায়!";
+  function appLink(){
+    try{
+      if(/^https?:$/.test(location.protocol)){
+        return (location.origin + location.pathname).replace(/index\.html$/, "");
+      }
+    }catch(e){}
+    return location.href.split("#")[0];
+  }
+  function copyLink(url){
+    function done(){ showToast("লিংক কপি হয়েছে ✅ এখন WhatsApp বা Messenger-এ পেস্ট করুন", 3600); }
+    function legacy(){
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = url; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.opacity = "0"; ta.style.top = "0";
+        document.body.appendChild(ta);
+        ta.select(); ta.setSelectionRange(0, url.length);
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if(ok){ done(); } else { showToast("লিংক: "+url, 7000); }
+      }catch(e){ showToast("লিংক: "+url, 7000); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done, legacy);
+    } else { legacy(); }
+  }
+  function doShare(){
+    var url = appLink();
+    if(navigator.share){
+      navigator.share({ title:"হাজারী স্কোর", text:SHARE_TEXT, url:url }).catch(function(err){
+        if(err && err.name === "AbortError") return;   // person just closed the share menu
+        copyLink(url);
+      });
+    } else {
+      copyLink(url);
+    }
+  }
+
+  /* ---------- share + "save to home screen" steps (Android & iPhone) ---------- */
+  var shareFrom = "screen-setup";
+  function openShare(){
+    var cur = document.querySelector(".screen.active");
+    if(cur && cur.id !== "screen-share") shareFrom = cur.id;
+    var host = document.getElementById("share-body"); if(!host) return;
+    var url = appLink();
+    var h = '<div class="share-top"><button class="g-back" data-act="share-back" id="share-back">← ফিরে যান</button></div>';
+    h += '<div class="panel share-hero">' +
+      '<div class="share-emo" aria-hidden="true">📤</div><h2>বন্ধুদের পাঠান · ফোনে সেভ করুন</h2>' +
+      '<p class="subtext">এই লিংকটা বন্ধুকে পাঠান। বন্ধু লিংক খুলে নিচের ধাপ দেখে অ্যাপটা নিজের ফোনের হোম স্ক্রিনে সেভ করতে পারবেন — Android আর iPhone দুটোর জন্যই সহজ বাংলায় ধাপ দেওয়া আছে।</p>' +
+      '<div class="share-link" id="share-link">' + escapeHtml(url) + '</div>' +
+      '<div class="share-btns">' +
+        '<button type="button" class="btn btn-primary" data-act="share-wa" id="share-wa">📲 WhatsApp-এ পাঠান</button>' +
+        '<button type="button" class="btn btn-outline" data-act="share-copy" id="share-copy">🔗 লিংক কপি করুন</button>' +
+        (navigator.share ? '<button type="button" class="btn btn-outline" data-act="share-native" id="share-native">📤 অন্য অ্যাপে শেয়ার</button>' : '') +
+      '</div></div>';
+    h += '<div class="panel share-steps" id="share-android"><h2>🤖 Android ফোনে সেভ করার ধাপ</h2>' + installGuideHtml("android") + '</div>';
+    h += '<div class="panel share-steps" id="share-ios"><h2>🍎 iPhone-তে সেভ করার ধাপ</h2>' + installGuideHtml("ios") + '</div>';
+    h += '<div class="panel share-steps"><h2>💡 ছোট টিপস</h2><ul class="share-tips">' +
+      '<li>লিংকটা প্রথমে <b>Chrome</b> (Android) বা <b>Safari</b> (iPhone)-তে খুলুন — Facebook/Messenger-এর ভেতরের ব্রাউজারে সেভ হয় না।</li>' +
+      '<li>সেভ করার পর হোম স্ক্রিনের আইকনে চাপলেই অ্যাপ খুলবে; শেখা আর স্কোর ইন্টারনেট ছাড়াও চলবে।</li>' +
+      '<li>লাইভ খেলায় বন্ধুকে ডাকতে রুমের ভেতরের <b>🔗 লিংক কপি</b> বা <b>📲 WhatsApp</b> বাটন ব্যবহার করুন।</li></ul></div>';
+    host.innerHTML = h;
+    showScreen("screen-share");
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- "save to phone" banner + guide ---------- */
+  var UA = navigator.userAgent || "";
+  var IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var IS_ANDROID = /Android/i.test(UA);
+  var IN_APP = /FBAN|FBAV|FB_IAB|Messenger|Instagram|Snapchat|MicroMessenger|Line\/|Viber/i.test(UA);
+  var INSTALL_KEY = "hazari_install_dismissed";
+  var deferredPrompt = null, splashGone = false;
+
+  function isStandalone(){
+    try{
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    }catch(e){ return false; }
+  }
+  function installDismissed(){
+    try{ return Date.now() - (+localStorage.getItem(INSTALL_KEY) || 0) < 3*24*3600*1000; }catch(e){ return false; }
+  }
+  function hideBanner(remember){
+    $("#install-banner").classList.remove("show");
+    if(remember){ try{ localStorage.setItem(INSTALL_KEY, String(Date.now())); }catch(e){} }
+  }
+  function maybeShowBanner(){
+    if(!splashGone || IS_WEBVIEW || isStandalone() || installDismissed()) return;
+    var mode = deferredPrompt ? "prompt" : (IS_IOS ? "ios" : (IS_ANDROID ? "android" : ""));
+    if(!mode) return;
+    var sub = {
+      prompt:"এক ক্লিকেই হোম স্ক্রিনে সেভ — ইন্টারনেট ছাড়াও চলবে।",
+      ios:"Share বাটন ▸ Add to Home Screen — ছবি দেখে নিন।",
+      android:"ব্রাউজারের মেনু থেকে হোম স্ক্রিনে সেভ করুন।"
+    }[mode];
+    $("#ib-sub").textContent = sub;
+    $("#ib-go").textContent = (mode === "prompt") ? "ইনস্টল" : "কিভাবে?";
+    $("#install-banner").classList.add("show");
+  }
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    maybeShowBanner();
+  });
+  window.addEventListener("appinstalled", function(){
+    deferredPrompt = null;
+    hideBanner(true);
+    $("#modal-install").classList.add("hidden");
+    showToast("✅ অ্যাপ হোম স্ক্রিনে সেভ হয়েছে!", 3200);
+  });
+
+  function iosShareSvg(){
+    return '<svg viewBox="0 0 300 78" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Safari-র নিচের বার, মাঝখানে Share বাটন">'+
+      '<rect x="2" y="8" width="296" height="62" rx="18" fill="#f7f7fa" stroke="#cfd1d8"/>'+
+      '<g fill="none" stroke="#0a84ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+
+        '<path d="M42 28 l-8 11 l8 11"/><path d="M96 28 l8 11 l-8 11"/>'+
+        '<path d="M150 46 v-21 M142 33 l8 -8 l8 8"/>'+
+        '<path d="M141 39 h-4 a4 4 0 0 0 -4 4 v14 a4 4 0 0 0 4 4 h26 a4 4 0 0 0 4 -4 v-14 a4 4 0 0 0 -4 -4 h-4"/>'+
+        '<rect x="200" y="29" width="26" height="22" rx="3"/><path d="M213 29 v22"/>'+
+        '<rect x="258" y="31" width="20" height="20" rx="3"/><rect x="263" y="26" width="20" height="20" rx="3" opacity=".45"/>'+
+      '</g>'+
+      '<circle cx="150" cy="43" r="22" fill="none" stroke="#e3c274" stroke-width="3.5">'+
+        '<animate attributeName="r" values="19;29;19" dur="1.4s" repeatCount="indefinite"/>'+
+        '<animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></circle>'+
+    '</svg>';
+  }
+  function androidMenuSvg(){
+    var host = escapeHtml(location.host || "hazari-score");
+    return '<svg viewBox="0 0 300 58" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chrome-এর ওপরের বার, ডানদিকে তিন ডটের মেনু">'+
+      '<rect x="2" y="8" width="296" height="42" rx="21" fill="#f1f3f4" stroke="#cfd1d8"/>'+
+      '<text x="20" y="34" font-size="13" fill="#5f6368" font-family="Arial,sans-serif">🔒 '+host+'</text>'+
+      '<g fill="#5f6368"><circle cx="272" cy="21" r="2.7"/><circle cx="272" cy="29" r="2.7"/><circle cx="272" cy="37" r="2.7"/></g>'+
+      '<circle cx="272" cy="29" r="17" fill="none" stroke="#e3c274" stroke-width="3.5">'+
+        '<animate attributeName="r" values="14;22;14" dur="1.4s" repeatCount="indefinite"/>'+
+        '<animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></circle>'+
+    '</svg>';
+  }
+  function installGuideHtml(which){
+    var h = "";
+    if(!which && IN_APP){
+      h += '<div class="ig-note">⚠️ আপনি Messenger/Facebook-এর ভেতরের ব্রাউজারে আছেন। ওখানে সেভ হয় না। মেনু (⋯ বা ⋮) চেপে <b>“Open in browser / ব্রাউজারে খুলুন”</b> বেছে নিন, তারপর নিচের ধাপগুলো করুন।</div>';
+    }
+    if(which ? which === "ios" : IS_IOS){
+      h += '<div class="ig-note">📱 iPhone-এ <b>Safari</b> ব্রাউজারে করলে সবচেয়ে সহজ। অন্য ব্রাউজারে থাকলে লিংকটা Safari-তে খুলে নিন।</div>';
+      h += '<div class="ig-step"><h4><i>১</i> নিচের বারে <b>Share</b> বাটন চাপুন</h4><div class="ig-pic">'+iosShareSvg()+'</div></div>';
+      h += '<div class="ig-step"><h4><i>২</i> নিচে স্ক্রল করে <b>Add to Home Screen</b> চাপুন</h4>'+
+           '<div class="ig-list"><div>Copy <span>⧉</span></div><div>Add to Reading List <span>👓</span></div>'+
+           '<div class="hl">Add to Home Screen <span>➕</span></div><div>Markup <span>✎</span></div></div></div>';
+      h += '<div class="ig-step"><h4><i>৩</i> ওপরে ডানদিকে <b>Add</b> চাপুন</h4>'+
+           '<div class="ig-add"><span>Cancel</span><b>Add to Home Screen</b><span class="hl">Add</span></div>'+
+           '<div class="ig-app"><img src="icons/apple-touch-icon.png" alt=""><div><b>Hazari</b><small>'+escapeHtml(location.host || "")+'</small></div></div></div>';
+      h += '<p class="subtext" style="margin-top:12px">✅ এরপর হোম স্ক্রিনে “Hazari” আইকন দেখতে পাবেন।</p>';
+    } else {
+      h += '<div class="ig-step"><h4><i>১</i> ব্রাউজারের ডানদিকের <b>⋮ (তিন ডট)</b> মেনু চাপুন</h4><div class="ig-pic">'+androidMenuSvg()+'</div></div>';
+      h += '<div class="ig-step"><h4><i>২</i> <b>Install app</b> বা <b>Add to Home screen</b> চাপুন</h4>'+
+           '<div class="ig-list"><div>New tab <span>＋</span></div><div class="hl">Install app / Add to Home screen <span>📲</span></div><div>Share… <span>⤴</span></div></div></div>';
+      h += '<div class="ig-step"><h4><i>৩</i> শেষে <b>Install</b> (বা Add) চাপুন</h4>'+
+           '<div class="ig-add"><span>Cancel</span><b>Install app?</b><span class="hl">Install</span></div></div>';
+      h += '<p class="subtext" style="margin-top:12px">✅ এরপর হোম স্ক্রিনে “Hazari” আইকন দেখতে পাবেন।</p>';
+    }
+    return h;
+  }
+  function openInstallGuide(){
+    $("#install-guide").innerHTML = installGuideHtml();
+    $("#modal-install").classList.remove("hidden");
+    $("#modal-install .modal-box").scrollTop = 0;
+  }
+  $("#ib-go").addEventListener("click", function(){
+    if(deferredPrompt){
+      var dp = deferredPrompt;
+      try{
+        dp.prompt();
+        dp.userChoice.then(function(c){
+          deferredPrompt = null;
+          if(c && c.outcome === "accepted"){ hideBanner(true); }
+        });
+      }catch(e){ deferredPrompt = null; openInstallGuide(); }
+    } else {
+      openInstallGuide();
+    }
+  });
+  $("#ib-close").addEventListener("click", function(){ hideBanner(true); });
+  $("#btn-close-install").addEventListener("click", function(){ $("#modal-install").classList.add("hidden"); });
+  $("#modal-install").addEventListener("click", function(ev){
+    if(ev.target === $("#modal-install")){ $("#modal-install").classList.add("hidden"); }
+  });
+  function onSplashDone(){
+    splashGone = true;
+    maybeShowBanner();
+    setTimeout(maybeShowBanner, 3500);   // Android Chrome fires its install event a moment after load
+  }
+
+  /* ---------------- Hooks for casino / scores / extras scripts ---------------- */
+  window.HZ = {
+    showScreen: showScreen, showToast: showToast, bn: bn, escapeHtml: escapeHtml,
+    launchConfetti: launchConfetti, openLearn: openLearn, openGame: openGame, goScore: goScore,
+    allGames: allGames, gameById: gameById, openShare: openShare, installGuideHtml: installGuideHtml,
+    openFamous: openFamous, famousCasinos: FAMOUS_CASINOS, famousBanner: famBanner
+  };
+
   /* ---------------- Init ---------------- */
   renderSetup();
   checkForSavedGame();
@@ -1441,6 +2817,7 @@
     setTimeout(function(){
       splash.classList.add("hide");
       playNameEntrance();
+      onSplashDone();
       setTimeout(function(){ if(splash.parentNode) splash.remove(); }, 700);
     }, 2500);
   }
@@ -1451,6 +2828,7 @@
   } else {
     startSplashTimer();
   }
+  if(!splash){ onSplashDone(); }
 })();
 
 /* ---------------- PWA: service worker ---------------- */
@@ -1460,5 +2838,13 @@ if("serviceWorker" in navigator){
   });
 }
 </script>
+<script src="casino-config.js"></script>
+<script src="casino-net.js"></script>
+<script src="casino-games.js"></script>
+<script src="hosts.js"></script>
+<script src="casino-audio.js"></script>
+<script src="casino-ui.js"></script>
+<script src="scores.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>

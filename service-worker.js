@@ -1,13 +1,27 @@
 /* Hazari Score — service worker
  * Precaches the whole app so it works fully offline.
  * Bump CACHE_VERSION whenever you deploy changes so phones pick them up. */
-const CACHE_VERSION = "v6";
+const CACHE_VERSION = "v11";
 const CACHE_NAME = "hazari-score-" + CACHE_VERSION;
 
 const PRECACHE = [
   "./",
   "index.html",
   "manifest.json",
+  "games-data.js",
+  "games-adda.js",
+  "games-casino-1.js",
+  "games-casino-2.js",
+  "games-intl.js",
+  "casino.css",
+  "casino-config.js",
+  "casino-net.js",
+  "casino-games.js",
+  "hosts.js",
+  "casino-audio.js",
+  "casino-ui.js",
+  "scores.js",
+  "extras.js",
   "splash.jpg",
   "winner.jpg",
   "icons/icon-192.png",
