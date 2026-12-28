@@ -1,7 +1,9 @@
-/* Hazari Score — service worker
- * Precaches the whole app so it works fully offline.
- * Bump CACHE_VERSION whenever you deploy changes so phones pick them up. */
-const CACHE_VERSION = "v11";
+/* Hazari Score — service worker (auto-update)
+ * প্রতি আপডেটে CACHE_VERSION এক বাড়াতে হবে (v12 → v13 …)।
+ * index.html, সব .js, .css, casino-config.js — network-first (আগে নতুন, না পেলে ক্যাশ)।
+ * ছবি — cache-first (দ্রুত + অফলাইন)।
+ * নতুন সংস্করণ এলে skipWaiting + clients.claim → পেজ নিজে একবার reload হয়। */
+const CACHE_VERSION = "v12";
 const CACHE_NAME = "hazari-score-" + CACHE_VERSION;
 
 const PRECACHE = [
@@ -30,6 +32,9 @@ const PRECACHE = [
   "icons/apple-touch-icon.png"
 ];
 
+// network-first: পেজ (HTML), সব JS, CSS, JSON (casino-config.js সহ)
+const NETWORK_FIRST = /\.(?:html?|js|css|json|webmanifest)$/i;
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -42,44 +47,54 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => k.startsWith("hazari-score-") && k !== CACHE_NAME)
-            .map((k) => caches.delete(k))
+        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
 });
 
-// Cache-first (instant + offline), refreshed in the background (stale-while-revalidate).
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;   // leave third-party requests alone
 
+  const isNav = req.mode === "navigate";
+  const networkFirst = isNav || NETWORK_FIRST.test(url.pathname) || /\/$/.test(url.pathname);
+
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
+
+    if (networkFirst) {
+      // আগে ইন্টারনেট থেকে নতুনটা; না পেলে ক্যাশেরটা
+      try {
+        const fresh = await fetch(req, { cache: "no-store" });
+        if (fresh && fresh.ok && fresh.type === "basic") {
+          cache.put(req, fresh.clone()).catch(() => {});
+        }
+        return fresh;
+      } catch (e) {
+        const cached = await cache.match(req, { ignoreSearch: true });
+        if (cached) return cached;
+        if (isNav) {
+          const shell = await cache.match("index.html");
+          if (shell) return shell;
+        }
+        return new Response("Offline", { status: 503, statusText: "Offline" });
+      }
+    }
+
+    // ছবি ও বাকি স্ট্যাটিক: cache-first
     const cached = await cache.match(req, { ignoreSearch: true });
-
-    const refresh = fetch(req)
-      .then((res) => {
-        if (res && res.ok && res.type === "basic") cache.put(req, res.clone());
-        return res;
-      })
-      .catch(() => null);
-
-    if (cached) {
-      event.waitUntil(refresh);
-      return cached;
+    if (cached) return cached;
+    try {
+      const fresh = await fetch(req);
+      if (fresh && fresh.ok && fresh.type === "basic") {
+        cache.put(req, fresh.clone()).catch(() => {});
+      }
+      return fresh;
+    } catch (e) {
+      return new Response("Offline", { status: 503, statusText: "Offline" });
     }
-
-    const fresh = await refresh;
-    if (fresh) return fresh;
-
-    // Offline and not cached: for page loads, fall back to the app shell.
-    if (req.mode === "navigate") {
-      const shell = await cache.match("index.html");
-      if (shell) return shell;
-    }
-    return new Response("Offline", { status: 503, statusText: "Offline" });
   })());
 });

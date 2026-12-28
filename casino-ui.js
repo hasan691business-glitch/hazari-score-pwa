@@ -124,10 +124,15 @@
   function topUpIfNeeded() {
     if (!C.wallet || C.wallet.chips >= 2000 || C.wallet.chips < 0) return Promise.resolve(false);
     if (dayKey(C.wallet.lastTopUp) === dayKey(Date.now())) return Promise.resolve(false);
-    return Net.transaction("wallets/" + Net.uid, function (cur) {
-      if (!cur || cur.chips >= 2000 || cur.chips < 0 || dayKey(cur.lastTopUp) === dayKey(Date.now())) return undefined;
-      cur.chips = 5000; cur.lastTopUp = Date.now();
-      return cur;
+    // আগে ওয়ালেট পড়ে নিই, যাতে ট্রানজেকশনের ক্যাশে আসল মান থাকে
+    return Net.get("wallets/" + Net.uid).then(function (existing) {
+      if (!existing) return { committed: false };
+      return Net.transaction("wallets/" + Net.uid, function (cur) {
+        if (!cur) cur = JSON.parse(JSON.stringify(existing));
+        if (cur.chips >= 2000 || cur.chips < 0 || dayKey(cur.lastTopUp) === dayKey(Date.now())) return undefined;
+        cur.chips = 5000; cur.lastTopUp = Date.now();
+        return cur;
+      });
     }).then(function (res) {
       if (res.committed) { C.wallet = res.value; C.wallet.uid = Net.uid; toast("চিপস কমে গিয়েছিল — বিনামূল্যে ৫,০০০ চিপস করে দেওয়া হলো 🎁", 3400); return true; }
       return false;
@@ -154,21 +159,27 @@
     var historyAdds = [];
     uids.forEach(function (u) {
       chain = chain.then(function () {
-        return Net.transaction("wallets/" + u, function (cur) {
-          if (!cur) return undefined;
-          if (cur.lastSettle === roundKey) return undefined;
-          var d = Math.round(deltas[u] || 0);
-          if (typeof cur.chips !== "number") cur.chips = 10000;
-          // কল ব্রিজে চিপস শূন্যের নিচে গেলেও মাইনাস দেখিয়ে খেলা চলে; বাকি খেলায় আগের মতো ০-তে থামে
-          var allowNeg = !!(C.room && C.room.meta && C.room.meta.gameId === "callbridge");
-          cur.chips = allowNeg ? (cur.chips + d) : Math.max(0, cur.chips + d);
-          cur.monthWon = Math.max(0, (cur.monthWon || 0) + Math.max(0, d));
-          cur.games = (cur.games || 0) + 1;
-          cur.wins = (cur.wins || 0) + (d > 0 ? 1 : 0);
-          cur.lastSettle = roundKey;
-          historyAdds.push({ u: u, d: d, chips: cur.chips });
-          return cur;
+        // আগে ওয়ালেট পড়ে নিই, যাতে ট্রানজেকশনের ক্যাশে আসল মান থাকে;
+        // ওয়ালেট সত্যিই না থাকলে এই খেলোয়াড়ের হিসাব বাদ (ভুয়া ওয়ালেট বানাই না)
+        return Net.get("wallets/" + u).then(function (existing) {
+          if (!existing) return;
+          return Net.transaction("wallets/" + u, function (cur) {
+            if (!cur) cur = JSON.parse(JSON.stringify(existing));
+            if (cur.lastSettle === roundKey) return undefined;
+            var d = Math.round(deltas[u] || 0);
+            if (typeof cur.chips !== "number") cur.chips = 10000;
+            // কল ব্রিজে চিপস শূন্যের নিচে গেলেও মাইনাস দেখিয়ে খেলা চলে; বাকি খেলায় আগের মতো ০-তে থামে
+            var allowNeg = !!(C.room && C.room.meta && C.room.meta.gameId === "callbridge");
+            cur.chips = allowNeg ? (cur.chips + d) : Math.max(0, cur.chips + d);
+            cur.monthWon = Math.max(0, (cur.monthWon || 0) + Math.max(0, d));
+            cur.games = (cur.games || 0) + 1;
+            cur.wins = (cur.wins || 0) + (d > 0 ? 1 : 0);
+            cur.lastSettle = roundKey;
+            historyAdds.push({ u: u, d: d, chips: cur.chips });
+            return cur;
+          });
         }).then(function (res) {
+          if (!res) return;
           if (res.committed && res.value) {
             C.walletCache = C.walletCache || {}; C.walletCache[u] = res.value.chips;
             if (u === Net.uid) { C.wallet.chips = res.value.chips; C.wallet.monthWon = res.value.monthWon; C.wallet.games = res.value.games; C.wallet.wins = res.value.wins; }
@@ -199,7 +210,7 @@
     if (!C.ready) {
       renderLobby();
       Net.init().then(function () { return afterNet(); });
-    } else { renderLobby(); refreshLeaders(); }
+    } else { refreshLeaders(); }
   }
   function testModeForced() {
     try { return /[?&]test=1/.test(location.search) || sessionStorage.getItem("casino_force_test") === "1" || (window.CASINO_CONFIG && window.CASINO_CONFIG.testMode === true); } catch (e) { return false; }
@@ -233,9 +244,22 @@
   }
 
   var lobbyLeadersData = { wallets: null, seasons: null };
+  // ডাটাবেসের wallets থেকে নিজের uid-এর চিপস/পরিসংখ্যান দিয়ে C.wallet হালনাগাদ
+  // (রাউন্ডের হিসাব হোস্টের ফোন থেকে বসে; গেস্টের নিজের কপি এতে মিলে যায়)
+  function syncOwnWallet(wallets) {
+    if (!C.wallet || !Net.uid || !wallets) return;
+    var own = wallets[Net.uid];
+    if (!own) return;
+    if (typeof own.chips === "number") C.wallet.chips = own.chips;
+    if (typeof own.monthWon === "number") C.wallet.monthWon = own.monthWon;
+    if (typeof own.games === "number") C.wallet.games = own.games;
+    if (typeof own.wins === "number") C.wallet.wins = own.wins;
+  }
   function refreshLeaders() {
     return Promise.all([Net.get("wallets").catch(function () { return null; }), Net.get("seasons").catch(function () { return null; })]).then(function (r) {
-      lobbyLeadersData.wallets = r[0] || {}; lobbyLeadersData.seasons = r[1] || {};
+      var wallets = r[0] || {};
+      lobbyLeadersData.wallets = wallets; lobbyLeadersData.seasons = r[1] || {};
+      syncOwnWallet(wallets);
       if (document.querySelector("#screen-casino.active")) renderLobby();
     });
   }

@@ -2831,11 +2831,33 @@
   if(!splash){ onSplashDone(); }
 })();
 
-/* ---------------- PWA: service worker ---------------- */
+/* ---------------- PWA: service worker (auto-update) ---------------- */
 if("serviceWorker" in navigator){
-  window.addEventListener("load", function(){
-    navigator.serviceWorker.register("service-worker.js").catch(function(){});
-  });
+  (function(){
+    var swReg = null, swReloading = false, swHadController = !!navigator.serviceWorker.controller;
+    function checkUpdate(){
+      if(!swReg) return;
+      try{ var p = swReg.update(); if(p && p.catch) p.catch(function(){}); }catch(e){}
+    }
+    // নতুন service worker দায়িত্ব নিলে পেজ একবার নিজে reload (বারবার নয়)
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      if(swReloading || !swHadController) return;
+      swReloading = true;
+      try{ window.location.reload(); }catch(e){}
+    });
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("service-worker.js", { updateViaCache: "none" }).then(function(reg){
+        swReg = reg;
+        checkUpdate();               // অ্যাপ খোলার সময়
+      }).catch(function(){});
+    });
+    // সামনে আনার সময়
+    document.addEventListener("visibilitychange", function(){
+      if(document.visibilityState === "visible") checkUpdate();
+    });
+    // প্রতি ৩০ মিনিটে
+    setInterval(checkUpdate, 30 * 60 * 1000);
+  })();
 }
 </script>
 <script src="casino-config.js"></script>
